@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dublin Nightclub Roulette</title>
+<meta name="description" content="Spin the wheel. Go where it lands. No arguments.">
+<meta property="og:title" content="Dublin Nightclub Roulette">
+<meta property="og:description" content="Spin the wheel. Go where it lands. No arguments.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23d4af37'/%3E%3Ccircle cx='16' cy='16' r='12' fill='%23b3121b'/%3E%3Cpath d='M16 4v24M4 16h24M7.5 7.5l17 17M24.5 7.5l-17 17' stroke='%23151515' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%230d7a3a'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600&family=Bebas+Neue&family=Limelight&family=Monoton&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #d4af37;
+    --gold-hi: #f6e39a;
+    --gold-lo: #8a6a14;
+    --red: #b3121b;
+    --felt: #0e5a30;
+    --cream: #f7ecd0;
+    --amber: #ffb000;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--cream);
+    font: 400 18px/1.35 "Barlow Condensed", "Arial Narrow", sans-serif;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 50% 35%, #188a4a 0%, var(--felt) 45%, #063218 80%, #031a0c 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  /* ---------- Marquee header ---------- */
+  header { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 22px 12px 0; }
+  .marquee {
+    position: relative;
+    padding: 30px 46px 26px;
+    border-radius: 18px;
+    text-align: center;
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 2px, transparent 2px 14px),
+      linear-gradient(#5a0f16, #2a0509);
+    border: 4px solid var(--gold);
+    box-shadow:
+      0 0 0 3px #2a1a05,
+      0 0 0 6px var(--gold-lo),
+      0 18px 40px rgba(0,0,0,.55),
+      inset 0 0 30px rgba(0,0,0,.6);
+    max-width: 100%;
+  }
+  .marquee .bulb {
+    position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px;
+    border-radius: 50%; background: #4a2f0e;
+    animation: bulb .9s steps(1) infinite;
+  }
+  @keyframes bulb {
+    0% { background: radial-gradient(circle at 40% 35%, #fffbe6, #ffd36b 45%, #e08a00); box-shadow: 0 0 9px 2px rgba(255,190,60,.85); }
+    33.33% { background: #4a2f0e; box-shadow: none; }
+  }
+  .marquee .city {
+    font-family: "Limelight", serif;
+    font-size: clamp(18px, 4vw, 30px);
+    letter-spacing: .5em;
+    margin-right: -.5em;
+    color: var(--gold-hi);
+    text-shadow: 0 2px 0 #6b4c0a, 0 0 12px rgba(246,227,154,.35);
+  }
+  .marquee h1 {
+    margin: 6px 0 4px;
+    font-family: "Monoton", "Limelight", cursive;
+    font-weight: 400;
+    font-size: clamp(26px, 6.4vw, 64px);
+    line-height: 1.05;
+    color: #ffe9f2;
+    text-shadow:
+      0 0 4px #fff, 0 0 10px #ff3d7f, 0 0 22px #ff1d6a, 0 0 42px #ff1d6a, 0 0 70px #c2004a;
+    animation: flicker 7s infinite;
+  }
+  .marquee h1 span { display: block; }
+  @keyframes flicker {
+    0%, 91%, 93%, 96%, 100% { opacity: 1; }
+    92%, 95% { opacity: .55; text-shadow: 0 0 2px #ff9cbf; }
+  }
+  .marquee .est {
+    font-family: "Bebas Neue", sans-serif; letter-spacing: .2em; font-size: 15px; color: #e9c96b; opacity: .85;
+  }
+
+  /* ---------- Bus-stop dot-matrix ticker ---------- */
+  .bus {
+    display: flex; align-items: stretch;
+    width: min(760px, 100%);
+    background: #0b0b0b;
+    border: 6px solid #262626;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 2px #000, 0 10px 24px rgba(0,0,0,.5);
+    font-family: "VT323", monospace;
+    color: var(--amber);
+    text-shadow: 0 0 6px rgba(255,140,0,.9);
+    position: relative;
+    overflow: hidden;
+  }
+  .bus::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle, transparent 0 1px, rgba(0,0,0,.55) 1.6px) 0 0 / 4px 4px;
+  }
+  .bus .route { padding: 4px 14px; font-size: 30px; border-right: 3px solid #262626; white-space: nowrap; }
+  .bus .scroll { flex: 1; overflow: hidden; white-space: nowrap; font-size: 30px; padding: 4px 0; }
+  .bus .scroll span { display: inline-block; padding-left: 100%; animation: scroll 28s linear infinite; }
+  @keyframes scroll { to { transform: translateX(-100%); } }
+
+  /* ---------- Table ---------- */
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) 320px;
+    gap: 36px;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 16px 10px;
+  }
+  .wheel-wrap { position: relative; width: 100%; aspect-ratio: 1; }
+  .wheel-wrap::before {
+    content: ""; position: absolute; inset: -18px; border-radius: 50%;
+    border: 2px solid rgba(212,175,55,.45);
+    box-shadow: 0 0 0 10px rgba(212,175,55,.06);
+  }
+  canvas#wheel { position: absolute; inset: 0; filter: drop-shadow(0 24px 30px rgba(0,0,0,.6)); }
+
+  .panel {
+    position: relative;
+    padding: 22px 22px 18px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #1b1209, #0c0805);
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 0 4px #1b1206, 0 0 0 6px var(--gold-lo), 0 20px 40px rgba(0,0,0,.6), inset 0 0 40px rgba(0,0,0,.8);
+    display: flex; flex-direction: column; gap: 16px; align-items: stretch;
+  }
+  .panel .rivet { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--gold-hi), var(--gold-lo)); }
+  .rivet.tl { top: 8px; left: 8px; } .rivet.tr { top: 8px; right: 8px; }
+  .rivet.bl { bottom: 8px; left: 8px; } .rivet.br { bottom: 8px; right: 8px; }
+  .lbl { font-family: "Bebas Neue", sans-serif; letter-spacing: .18em; font-size: 15px; color: #e9c96b; }
+
+  .era { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .era button {
+    padding: 10px 4px 8px;
+    border-radius: 8px;
+    border: 2px solid #3a2a10;
+    background: linear-gradient(#2a2015, #15100a);
+    box-shadow: 0 4px 0 #000, inset 0 1px 0 rgba(255,255,255,.08);
+    font-family: "Bebas Neue", sans-serif; font-size: 20px; letter-spacing: .06em; line-height: 1;
+    color: #9c8a68;
+    transition: transform .05s;
+  }
+  .era button small { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 12px; letter-spacing: .05em; margin-top: 3px; opacity: .8; }
+  .era button:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+  .era button.on {
+    color: #1a0f00; border-color: var(--gold-hi);
+    background: linear-gradient(#ffe48a, #e0a820);
+    box-shadow: 0 4px 0 #6b4c0a, 0 0 16px rgba(255,200,60,.6);
+  }
+  .era button:disabled { cursor: not-allowed; }
+
+  .fund { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .led {
+    font-family: "VT323", monospace; font-size: 40px; line-height: 1;
+    padding: 4px 12px; min-width: 150px; text-align: right;
+    background: #120202; border: 2px solid #3a0a0a; border-radius: 4px;
+    color: #ff3b2f; text-shadow: 0 0 8px rgba(255,40,20,.9);
+  }
+  .led.low { animation: blink 0.6s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+
+  .spin-btn {
+    align-self: center;
+    width: 150px; height: 150px; border-radius: 50%;
+    border: 6px solid #2a0204;
+    background: radial-gradient(circle at 40% 32%, #ff8a80 0%, #e3191f 32%, #9e0a10 70%, #5a0307 100%);
+    box-shadow: 0 10px 0 #3a0003, 0 14px 24px rgba(0,0,0,.6), inset 0 -8px 16px rgba(0,0,0,.35), 0 0 0 10px #1b1206, 0 0 0 13px var(--gold);
+    font-family: "Bebas Neue", sans-serif; font-size: 46px; letter-spacing: .06em;
+    color: #fff3e8; text-shadow: 0 2px 0 #5a0307, 0 0 14px rgba(255,200,200,.5);
+    transition: transform .06s, box-shadow .06s;
+  }
+  .spin-btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .spin-btn:active:not(:disabled) { transform: translateY(8px); box-shadow: 0 2px 0 #3a0003, 0 4px 10px rgba(0,0,0,.6), inset 0 -4px 10px rgba(0,0,0,.35), 0 0 0 10px #1b1206, 0 0 0 13px var(--gold); }
+  .spin-btn:disabled { filter: saturate(.4) brightness(.7); cursor: wait; }
+  .spin-btn.atm {
+    background: radial-gradient(circle at 40% 32%, #fff6b0 0%, #ffd000 35%, #c48a00 75%, #6b4c00 100%);
+    color: #2a1a00; text-shadow: 0 1px 0 #fff3b0; font-size: 40px;
+    box-shadow: 0 10px 0 #4a3300, 0 14px 24px rgba(0,0,0,.6), 0 0 0 10px #1b1206, 0 0 0 13px var(--gold);
+  }
+  .cost { margin: 0; text-align: center; font-size: 15px; color: #b9a684; }
+
+  .history ol { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
+  .history li {
+    font-family: "Bebas Neue", sans-serif; letter-spacing: .05em; font-size: 15px;
+    padding: 3px 9px 2px; border-radius: 99px; border: 1.5px dashed rgba(255,255,255,.35);
+  }
+  .history li.r { background: var(--red); } .history li.b { background: #151515; } .history li.g { background: #0d7a3a; }
+  .history li.empty { border: 0; padding: 0; font-family: "Barlow Condensed", sans-serif; font-size: 15px; color: #8d7d60; letter-spacing: 0; }
+  .mute {
+    align-self: center; background: none; border: 0; padding: 4px 8px;
+    font-family: "VT323", monospace; font-size: 20px; color: #8d7d60;
+  }
+  .mute:hover { color: var(--gold-hi); }
+
+  /* ---------- Dublin skyline ---------- */
+  .skyline { display: block; width: 100%; height: auto; margin-top: 10px; }
+  .skyline .neon { filter: url(#glow); }
+  .skyline .shimmer { animation: shimmer 3s ease-in-out infinite alternate; }
+  .skyline .shimmer:nth-of-type(2n) { animation-delay: -1.3s; }
+  @keyframes shimmer { from { opacity: .15; transform: translateX(-6px); } to { opacity: .55; transform: translateX(6px); } }
+  .skyline .aviation { animation: blink 1.6s steps(1) infinite; }
+  footer {
+    background: #04100a; padding: 12px 16px 22px; text-align: center;
+    font-size: 14px; color: #7d8f80; border-top: 1px solid #0f2a1a;
+  }
+  footer p { margin: 4px auto; max-width: 720px; }
+
+  /* ---------- Result card ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50;
+    display: grid; place-items: center; padding: 16px;
+    background: radial-gradient(circle, rgba(0,0,0,.55), rgba(0,0,0,.85));
+    backdrop-filter: blur(3px);
+  }
+  .overlay[hidden] { display: none; }
+  .card {
+    position: relative;
+    width: min(540px, 100%);
+    max-height: calc(100vh - 32px); overflow-y: auto;
+    padding: 26px 28px 22px;
+    border-radius: 16px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 50% 0%, #7a1420, #3a060c 70%);
+    border: 3px double var(--gold);
+    outline: 2px solid var(--gold-lo); outline-offset: 4px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.8);
+    animation: deal .45s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes deal { from { transform: scale(.6) rotate(-6deg); opacity: 0; } }
+  .card .kicker { text-align: center; font-family: "Bebas Neue", sans-serif; letter-spacing: .3em; color: #e9c96b; font-size: 16px; }
+  .card h2 {
+    margin: 6px 0 2px; text-align: center;
+    font-family: "Limelight", serif; font-weight: 400;
+    font-size: clamp(30px, 7vw, 46px); line-height: 1.05;
+    color: #fff7e0;
+    text-shadow: 0 0 6px #fff, 0 0 16px var(--amber), 0 0 34px #ff7a00;
+  }
+  .card .where { text-align: center; color: #e2cfa6; font-size: 17px; margin-bottom: 14px; }
+  .stamp {
+    position: absolute; top: 16px; right: 14px;
+    transform: rotate(12deg);
+    font-family: "Bebas Neue", sans-serif; letter-spacing: .08em; font-size: 18px; line-height: 1;
+    padding: 5px 8px 3px; border: 3px solid; border-radius: 4px;
+    opacity: .9;
+  }
+  .stamp.old { color: #ff6b5a; border-color: #ff6b5a; }
+  .stamp.now { color: #6dffa8; border-color: #6dffa8; }
+  .stamp.zero { color: var(--gold-hi); border-color: var(--gold-hi); }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0 0 18px; }
+  .facts dt { font-family: "Bebas Neue", sans-serif; letter-spacing: .12em; color: #e9c96b; font-size: 17px; padding-top: 1px; }
+  .facts dd { margin: 0; font-size: 18px; }
+  .queue i {
+    display: inline-block; width: 13px; height: 13px; margin-right: 4px; border-radius: 50%;
+    background: #3a1a10; vertical-align: -1px;
+  }
+  .queue i.on { background: radial-gradient(circle at 40% 35%, #fffbe6, #ffd36b 45%, #e08a00); box-shadow: 0 0 6px rgba(255,190,60,.9); }
+  .queue em { font-style: normal; margin-left: 6px; color: #e2cfa6; }
+
+  .promo {
+    position: relative;
+    margin: 6px 0 16px;
+    padding: 16px 18px 14px 74px;
+    background: #f7ecd0;
+    color: #2a0509;
+    border-radius: 6px;
+    box-shadow: 0 6px 0 rgba(0,0,0,.35);
+    -webkit-mask: radial-gradient(circle 8px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+                  radial-gradient(circle 8px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle 8px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+                  radial-gradient(circle 8px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+  }
+  .promo .plabel { font-family: "Bebas Neue", sans-serif; letter-spacing: .2em; font-size: 15px; color: var(--red); }
+  .promo .ptext { font-size: 21px; font-weight: 600; line-height: 1.2; }
+  .burst {
+    position: absolute; left: 10px; top: 50%; width: 58px; height: 58px; margin-top: -29px;
+    display: grid; place-items: center; text-align: center;
+    background: #ffd400; color: var(--red);
+    font-family: "Bebas Neue", sans-serif; font-size: 13px; line-height: .95;
+    animation: pulse .8s ease-in-out infinite alternate;
+  }
+  @keyframes pulse { from { transform: rotate(-14deg) scale(1); } to { transform: rotate(-4deg) scale(1.1); } }
+  .note { font-size: 15px; color: #d8c29a; font-style: italic; margin: 0 0 16px; text-align: center; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .actions button {
+    flex: 1 1 180px;
+    padding: 12px 10px 10px;
+    border-radius: 10px;
+    font-family: "Bebas Neue", sans-serif; font-size: 22px; letter-spacing: .08em;
+    border: 2px solid var(--gold);
+    transition: transform .05s;
+  }
+  .actions button:active { transform: translateY(3px); }
+  #again { background: linear-gradient(#e3191f, #8e0a10); box-shadow: 0 4px 0 #3a0003; }
+  #going { background: linear-gradient(#18a058, #0b5a30); box-shadow: 0 4px 0 #032010; }
+
+  .coin {
+    position: fixed; top: -40px; z-index: 60; pointer-events: none;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3b0, #f0c040 40%, #a87b10);
+    box-shadow: inset 0 0 0 2px #c9971c;
+    color: #7a5200; font: 400 18px/28px "Bebas Neue", sans-serif; text-align: center;
+    animation: fall linear forwards;
+  }
+  @keyframes fall { to { transform: translateY(calc(100vh + 80px)) rotateY(900deg); } }
+
+  @media (max-width: 920px) {
+    main { grid-template-columns: min(520px, 100%); gap: 40px; }
+    .panel { width: min(420px, 100%); justify-self: center; }
+  }
+  @media (max-width: 520px) {
+    .marquee { padding: 26px 26px 22px; }
+    .marquee .city { letter-spacing: .3em; margin-right: -.3em; }
+    .bus .route, .bus .scroll { font-size: 24px; }
+    .card { padding: 46px 18px 18px; }
+    .stamp { font-size: 14px; top: 12px; right: 12px; transform: rotate(4deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee h1, .marquee .bulb, .burst, .skyline .shimmer, .led.low { animation: none; }
+    .bus .scroll span { animation-duration: 60s; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marquee" id="marquee">
+    <div class="city">DUBLIN</div>
+    <h1><span>Nightclub</span><span>Roulette</span></h1>
+    <div class="est">EST. c.2010 &nbsp;★&nbsp; THE WHEEL DECIDES &nbsp;★&nbsp; NO ARGUMENTS</div>
+  </div>
+  <div class="bus" aria-live="polite">
+    <div class="route">N10</div>
+    <div class="scroll"><span id="ticker"></span></div>
+  </div>
+</header>
+
+<main>
+  <div class="wheel-wrap" id="wheelWrap">
+    <canvas id="wheel" role="img" aria-label="Roulette wheel of Dublin nightclubs"></canvas>
+  </div>
+
+  <section class="panel" aria-label="Controls">
+    <i class="rivet tl"></i><i class="rivet tr"></i><i class="rivet bl"></i><i class="rivet br"></i>
+    <div>
+      <div class="lbl">Select your era</div>
+      <div class="era" id="era" style="margin-top:6px">
+        <button data-era="old">Noughties<small>c. 2001–06</small></button>
+        <button data-era="both" class="on">Both<small>pure chaos</small></button>
+        <button data-era="now">Now<small>tonight</small></button>
+      </div>
+    </div>
+    <div class="fund">
+      <span class="lbl">Taxi<br>fund</span>
+      <span class="led" id="fund">€50.00</span>
+    </div>
+    <button class="spin-btn" id="spin">Spin</button>
+    <p class="cost" id="cost">€5 a spin &middot; or hit space</p>
+    <div class="history">
+      <div class="lbl">Tonight's damage</div>
+      <ol id="history"><li class="empty">Nothing yet. Suspiciously sober.</li></ol>
+    </div>
+    <button class="mute" id="mute">[ SOUND: ON ]</button>
+  </section>
+</main>
+
+<svg class="skyline" id="skyline" viewBox="0 0 1200 250" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <defs>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="river" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a2a2a"/><stop offset="1" stop-color="#020806"/>
+    </linearGradient>
+    <pattern id="stripes" width="16" height="28" patternUnits="userSpaceOnUse">
+      <rect width="16" height="14" fill="#a3151b"/><rect y="14" width="16" height="14" fill="#d9d2c0"/>
+    </pattern>
+    <linearGradient id="spire" x1="0" x2="1">
+      <stop offset="0" stop-color="#6d7a80"/><stop offset=".5" stop-color="#e8f2f5"/><stop offset="1" stop-color="#5a666b"/>
+    </linearGradient>
+  </defs>
+  <g id="houses"></g>
+
+  <!-- Liberty Hall -->
+  <g>
+    <rect x="452" y="70" width="46" height="122" fill="#0b1c16" stroke="rgba(212,175,55,.4)"/>
+    <path d="M444 72 Q475 56 506 72 L506 76 L444 76 Z" fill="#0b1c16" stroke="var(--gold)" class="neon"/>
+    <g id="libertyWindows"></g>
+  </g>
+
+  <!-- The Spire -->
+  <polygon points="601,190 603.5,4 606,190" fill="url(#spire)" opacity=".95"/>
+  <circle cx="603.5" cy="8" r="2.4" fill="#fff" class="neon"/>
+
+  <!-- Custom House -->
+  <g fill="#0b1c16" stroke="rgba(212,175,55,.6)" stroke-width="1.2">
+    <rect x="690" y="150" width="230" height="42"/>
+    <rect x="770" y="140" width="70" height="12"/>
+    <polygon points="764,141 805,124 846,141"/>
+    <rect x="790" y="110" width="30" height="16"/>
+    <path d="M786 111 Q805 80 824 111 Z"/>
+    <rect x="803" y="74" width="4" height="12"/>
+  </g>
+  <g stroke="rgba(246,227,154,.55)" stroke-width="2">
+    <line x1="776" y1="152" x2="776" y2="188"/><line x1="790" y1="152" x2="790" y2="188"/>
+    <line x1="805" y1="152" x2="805" y2="188"/><line x1="820" y1="152" x2="820" y2="188"/>
+    <line x1="834" y1="152" x2="834" y2="188"/>
+  </g>
+  <circle cx="805" cy="118" r="4" fill="#ffcf6b" opacity=".85"/>
+
+  <!-- Poolbeg chimneys -->
+  <g>
+    <rect x="1078" y="36" width="16" height="156" fill="url(#stripes)" stroke="#000" stroke-width=".5"/>
+    <rect x="1118" y="30" width="16" height="162" fill="url(#stripes)" stroke="#000" stroke-width=".5"/>
+    <circle cx="1086" cy="32" r="2.5" fill="#ff2a2a" class="aviation neon"/>
+    <circle cx="1126" cy="26" r="2.5" fill="#ff2a2a" class="aviation neon" style="animation-delay:-.8s"/>
+  </g>
+
+  <!-- Quay wall + river -->
+  <rect x="0" y="188" width="1200" height="6" fill="#1a2620"/>
+  <rect x="0" y="194" width="1200" height="56" fill="url(#river)"/>
+  <g stroke-linecap="round">
+    <line class="shimmer" x1="160" y1="212" x2="230" y2="212" stroke="#f7ecd0" stroke-width="2"/>
+    <line class="shimmer" x1="270" y1="222" x2="320" y2="222" stroke="#f7ecd0" stroke-width="2"/>
+    <line class="shimmer" x1="455" y1="206" x2="495" y2="206" stroke="#ffcf6b" stroke-width="2"/>
+    <line class="shimmer" x1="598" y1="214" x2="612" y2="214" stroke="#e8f2f5" stroke-width="2"/>
+    <line class="shimmer" x1="740" y1="210" x2="870" y2="210" stroke="#ffcf6b" stroke-width="2"/>
+    <line class="shimmer" x1="790" y1="228" x2="830" y2="228" stroke="#ffcf6b" stroke-width="2"/>
+    <line class="shimmer" x1="1070" y1="218" x2="1140" y2="218" stroke="#ff6a6a" stroke-width="2"/>
+    <line class="shimmer" x1="40" y1="230" x2="90" y2="230" stroke="#ffcf6b" stroke-width="2"/>
+    <line class="shimmer" x1="960" y1="236" x2="1010" y2="236" stroke="#ffcf6b" stroke-width="2"/>
+  </g>
+
+  <!-- Ha'penny Bridge -->
+  <g fill="none" stroke="#f4eedd" class="neon">
+    <path d="M110 197 Q250 158 390 197" stroke-width="3"/>
+    <path d="M110 190 Q250 151 390 190" stroke-width="2"/>
+    <path d="M114 193 Q250 155 386 193" stroke-width="7" stroke-dasharray="1.4 6"/>
+    <path d="M168 180 Q180 152 192 180" stroke-width="1.6"/>
+    <path d="M238 175 Q250 147 262 175" stroke-width="1.6"/>
+    <path d="M308 180 Q320 152 332 180" stroke-width="1.6"/>
+  </g>
+  <g fill="#ffe08a" class="neon">
+    <circle cx="180" cy="160" r="3.2"/><circle cx="250" cy="155" r="3.2"/><circle cx="320" cy="160" r="3.2"/>
+  </g>
+  <path d="M110 200 Q250 238 390 200" fill="none" stroke="#f4eedd" stroke-width="1.5" opacity=".18"/>
+</svg>
+
+<footer>
+  <p>A joke, not a guide. Every event, promo and price is made up. Most of the noughties clubs closed years ago &mdash; going there tonight requires a time machine and a Nokia.</p>
+  <p>Mind yourselves. Drink water. Text when you get home.</p>
+</footer>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="rName">
+    <div class="stamp" id="rStamp"></div>
+    <div class="kicker">★ The wheel has spoken ★</div>
+    <h2 id="rName"></h2>
+    <div class="where" id="rWhere"></div>
+    <dl class="facts">
+      <dt id="rNightLbl">Tonight</dt><dd id="rNight"></dd>
+      <dt>Door</dt><dd id="rDoor"></dd>
+      <dt>Dress</dt><dd id="rDress"></dd>
+      <dt>Queue</dt><dd class="queue" id="rQueue"></dd>
+    </dl>
+    <div class="promo">
+      <div class="burst" id="burst">TONIGHT<br>ONLY!</div>
+      <div class="plabel">★ Drinks promo ★</div>
+      <div class="ptext" id="rPromo"></div>
+    </div>
+    <p class="note" id="rNote"></p>
+    <div class="actions">
+      <button id="again">Spin again (€5)</button>
+      <button id="going">Grand, we're going</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ================= DATA ================= */
+  const CLUBS = [
+    // ---- The Noughties ----
+    { era: "old", year: "04", label: "SPIRIT", name: "Spirit", where: "Middle Abbey Street",
+      nights: ["Trance Saturday across three floors. One glowstick per customer, strictly enforced.",
+               "Hard house all-nighter. The cloakroom queue will outlast the night itself.",
+               "Foam cannon at 1am. Nobody asked for the foam cannon."],
+      promos: ["Aftershock shots €2 — red or blue, pick your hangover",
+               "Vodka & Red Bull €6. Sleep is for Sunday."] },
+    { era: "old", year: "05", label: "RENARDS", name: "Renards", where: "South Frederick Street",
+      nights: ["Rumoured celebrity sighting in the VIP. It's a fella who was on Fair City once.",
+               "Jazz upstairs, footballers' agents downstairs, mystery everywhere."],
+      promos: ["Bottle of 'champagne' €120 — comes with a sparkler and a waiter who judges you",
+               "Bellinis €9. Peach-adjacent."] },
+    { era: "old", year: "03", label: "LILLIE'S", name: "Lillie's Bordello", where: "Adam Court, off Grafton Street",
+      nights: ["The Library is open to members only. Members, and members' cousins.",
+               "Model agency night. You are not on the list. Nobody is on the list."],
+      promos: ["Cosmopolitans €10 — it's 2003 and everyone's a Carrie",
+               "Mojitos €11. They've just discovered mint."] },
+    { era: "old", year: "04", label: "RÍ-RÁ", name: "Rí-Rá", where: "Dame Court, under The Globe",
+      nights: ["Funk & soul. Tight floor, sticky floor, great floor.",
+               "Disco downstairs, indie upstairs, decisions everywhere."],
+      promos: ["Free in before 11 with a stamp from The Globe",
+               "Pints of lager €4.50 (2004 prices, mind)"] },
+    { era: "old", year: "05", label: "THE POD", name: "The PoD", where: "Harcourt Street",
+      nights: ["Superclub Saturday. International headliner (flight delayed, local lad covering).",
+               "Lasers. So many lasers. Bring sunglasses, no one will judge."],
+      promos: ["Bottle of water €4.50. It's that kind of night.",
+               "Bulmers pint bottle €5.50 over ice, as God intended"] },
+    { era: "old", year: "06", label: "TRIPOD", name: "Tripod", where: "Old Harcourt Street Station",
+      nights: ["Indie disco: The Strokes, The Killers, Franz Ferdinand. Repeat until 3am.",
+               "Gig at nine, club at eleven, kebab at three."],
+      promos: ["Bulmers pint bottle €5", "Snakebite €4 — don't tell the barman we asked"] },
+    { era: "old", year: "03", label: "CLUB M", name: "Club M", where: "Blooms Hotel, Temple Bar",
+      nights: ["Student Tuesday. €3 in with any ID, real or otherwise.",
+               "Chart night. Every second song is 'Hey Ya!'"],
+      promos: ["Fat Frogs €3 — Smirnoff Ice, WKD Blue and an orange Breezer. Green, sticky, legendary.",
+               "Sambuca shots €2.50, fire optional"] },
+    { era: "old", year: "04", label: "THE TEMPLE", name: "Temple Theatre", where: "Temple Street, northside",
+      nights: ["Saturday session. The queue goes back to Mountjoy Square.",
+               "Foam party. Bring a second pair of shoes. And socks."],
+      promos: ["Smirnoff Ice 2 for €7", "Blue WKD €4 — the official drink of Leaving Cert results night"] },
+    { era: "old", year: "05", label: "ZANZIBAR", name: "Zanzibar", where: "Ormond Quay",
+      nights: ["Moorish palace décor, seven hen parties confirmed.",
+               "Slow set at 2am. It's 'Angels'. It's always 'Angels'."],
+      promos: ["Bacardi Breezers 3 for €10 — orange or watermelon",
+               "Sex on the Beach €8, served in a goldfish bowl"] },
+    { era: "old", year: "02", label: "THE BORDER", name: "Break for the Border", where: "Stephen Street",
+      nights: ["Office Christmas party season: four hundred accountants doing the Macarena.",
+               "Tex-Mex, line dancing upstairs, regret downstairs."],
+      promos: ["Pitcher of margarita €18", "Bottles of Sol with a lime wedge €5"] },
+    { era: "old", year: "01", label: "THE KITCHEN", name: "The Kitchen", where: "Under the Clarence, Wellington Quay",
+      nights: ["Basement club with an actual moat. Do not fall in the moat.",
+               "Rumour has it the owners are in a band."],
+      promos: ["Vodka cranberry €7", "Long Island Iced Tea €9 — mostly not tea"] },
+    { era: "old", year: "03", label: "LEESON ST", name: "The Leeson Street Strip", where: "Leeson Street, 1am onwards",
+      nights: ["Basement club number four. Or number seven. They're all the same basement.",
+               "Doors at midnight, lights up at four, wine at €45."],
+      promos: ["Bottle of warm house wine €45 — the only drink available",
+               "Second bottle of warm house wine €45. Same bottle, possibly."] },
+
+    // ---- Now ----
+    { era: "now", label: "COPPERS", name: "Copper Face Jacks", where: "Harcourt Street",
+      nights: ["Culchie Thursday — half of Mayo is up for the weekend.",
+               "Nurses, Gardaí and the Gardaí's cousins. The holy trinity.",
+               "County final afterparty. Whoever won, it's carnage."],
+      promos: ["Jägerbombs €6 — the Coppers sacrament",
+               "Free in before 11 wearing a county jersey"] },
+    { era: "now", label: "DICEY'S", name: "Dicey's Garden", where: "Harcourt Street",
+      nights: ["Cheap drinks Monday. It's not a night out, it's a lifestyle.",
+               "Beer garden heaters on full. It's four degrees."],
+      promos: ["Every drink €3.50 until midnight", "Pitcher of 'Dicey's Special' €15. Contents unknown."] },
+    { era: "now", label: "THE GEORGE", name: "The George", where: "South Great George's Street",
+      nights: ["Drag bingo. Eyes down, wigs up.",
+               "Cabaret at eleven, disco till late, ABBA at least twice."],
+      promos: ["Prosecco €8 during the show", "Passionfruit martini €12"] },
+    { era: "now", label: "SUGAR CLUB", name: "The Sugar Club", where: "Leeson Street Lower",
+      nights: ["Soul & funk from the cinema seats.",
+               "Late jazz. Clicking fingers instead of clapping."],
+      promos: ["Espresso martini €12", "Old fashioned €13 — you're grand"] },
+    { era: "now", label: "WORKMAN'S", name: "The Workman's Club", where: "Wellington Quay",
+      nights: ["Indie club upstairs. Someone in a Joy Division t-shirt will explain Joy Division to you.",
+               "Gig downstairs, then existential chat in the smoking area."],
+      promos: ["Craft cans €7", "Pint of stout €6.90 before midnight"] },
+    { era: "now", label: "OPIUM", name: "Opium", where: "Wexford Street",
+      nights: ["House & disco across three rooms and a rooftop.",
+               "Bottomless brunch that started at 1pm and never stopped."],
+      promos: ["Spicy margarita €11", "Saké bomb €7"] },
+    { era: "now", label: "LOST LANE", name: "Lost Lane", where: "Adam Court, off Grafton Street",
+      nights: ["Live covers band. 'Mr. Brightside' at 1:47am, as is tradition.",
+               "Hen party vs. stag party: the rematch."],
+      promos: ["Cocktail pitchers €30", "Pint & a shot €10"] },
+    { era: "now", label: "WHELAN'S", name: "Whelan's", where: "Wexford Street",
+      nights: ["Indie disco after the gig. Someone will cry to Fairytale of New York. It's May.",
+               "Singer-songwriter night: four lads called Ciarán, one guitar."],
+      promos: ["Pint of plain €7.20", "Hot whiskey €8 — medicinal"] },
+    { era: "now", label: "BUTTON FACTORY", name: "The Button Factory", where: "Curved Street, Temple Bar",
+      nights: ["Techno till late. Sunglasses indoors are mandatory.",
+               "Drum & bass. The walls will sweat."],
+      promos: ["Cans €7, tap water free, hugs complimentary", "Vodka Red Bull €9 — for science"] },
+    { era: "now", label: "TEMPLE BAR", name: "Temple Bar (anywhere)", where: "The cobbles",
+      nights: ["A stag from Leeds, a busker doing 'Wonderwall', and you.",
+               "Trad session for tourists. The fiddle player hasn't blinked since 1998."],
+      promos: ["Pint €9.80. No, that's not a promo.", "Irish coffee €12 — you're on holiday, technically"] },
+  ];
+
+  const ZERO = {
+    era: "zero", label: "NITELINK", name: "Nitelink Home",
+    where: "Westmoreland Street stop. Chipper en route.",
+    nights: ["The house always wins. Single and a battered sausage, top deck, front seat, bed."],
+    promos: ["Spice burger & chips €7.50 — the only promo that matters"],
+  };
+
+  const DOOR = [
+    "Bouncer verdict: “Not tonight, lads.” He means it.",
+    "Bouncer verdict: “Are yous regulars?” Say yes.",
+    "Bouncer verdict: “Grand, in yis go.”",
+    "Bouncer verdict: looks at your shoes for a long time. Then nods.",
+    "Bouncer verdict: “How many of yis?” Lie.",
+    "Bouncer verdict: “Have yis drink taken?” Say no. Clearly.",
+  ];
+  const DRESS = {
+    old: ["Ben Sherman shirt, tucked in, top button open",
+          "Going-out top and bootcut jeans. Fake tan: more.",
+          "Frosted tips and a puka shell necklace",
+          "Diesel jeans, pointy shoes, half a tub of gel"],
+    now: ["Whatever you like, honestly",
+          "Puffer jacket, indoors, all night",
+          "Vintage GAA jersey, ironically or otherwise",
+          "Moustache optional but encouraged"],
+    zero: ["Whatever you fell asleep in"],
+  };
+  const QUEUE = ["Walk straight in (suspicious)", "Short", "Manageable", "Round the corner", "Visible from space"];
+
+  /* ================= STATE ================= */
+  const TAU = Math.PI * 2;
+  const SPIN_COST = 5, START_FUND = 50;
+  let era = "both";
+  let segments = [];
+  let fund = START_FUND;
+  let muted = false;
+  let wheelAngle = -Math.PI / 2, ballAngle = 0, ballRel = 0, ballR = 0;
+  let spin = null, winIdx = -1, hlT = 0;
+  let current = null;
+  const history = [];
+
+  const $ = (id) => document.getElementById(id);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const mod = (a, n) => ((a % n) + n) % n;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function buildSegments() {
+    const old = CLUBS.filter((c) => c.era === "old");
+    const now = CLUBS.filter((c) => c.era === "now");
+    let list;
+    if (era === "old") list = old;
+    else if (era === "now") list = now;
+    else {
+      list = [];
+      for (let i = 0; i < Math.max(old.length, now.length); i++) {
+        if (old[i]) list.push(old[i]);
+        if (now[i]) list.push(now[i]);
+      }
+    }
+    segments = [ZERO, ...list];
+    ballRel = (TAU / segments.length) * 0.5;
+    winIdx = -1;
+  }
+  const segColor = (i) => (i === 0 ? "#0d7a3a" : i % 2 ? "#b3121b" : "#151515");
+  const segClass = (i) => (i === 0 ? "g" : i % 2 ? "r" : "b");
+
+  /* ================= SOUND ================= */
+  let AC = null;
+  function audio() {
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function tone(f, d, { type = "square", vol = 0.04, at = 0, slide = 0 } = {}) {
+    if (muted) return;
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + at;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + d);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(a.destination);
+    o.start(t); o.stop(t + d + 0.03);
+  }
+  const sfx = {
+    coin() { tone(988, 0.08); tone(1319, 0.4, { at: 0.08 }); },
+    tick() { tone(2400 + Math.random() * 700, 0.022, { type: "triangle", vol: 0.06 }); },
+    win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, 0.16, { at: i * 0.085, vol: 0.045 })); },
+    lose() { tone(392, 0.35, { type: "sawtooth", vol: 0.035 }); tone(370, 0.35, { type: "sawtooth", vol: 0.035, at: 0.35 }); tone(349, 0.8, { type: "sawtooth", vol: 0.035, at: 0.7, slide: 0.7 }); },
+    atm() { [1568, 1568, 1568].forEach((f, i) => tone(f, 0.06, { at: i * 0.12, vol: 0.03 })); tone(2093, 0.3, { at: 0.4, vol: 0.03 }); },
+    click() { tone(660, 0.04, { vol: 0.03 }); },
+  };
+
+  /* ================= WHEEL ================= */
+  const canvas = $("wheel"), ctx = canvas.getContext("2d");
+  let S = 0, dpr = 1, G = {}, staticWheel = null;
+
+  function resize() {
+    const w = Math.floor($("wheelWrap").getBoundingClientRect().width);
+    if (!w) return;
+    S = w; dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = S * dpr; canvas.height = S * dpr;
+    canvas.style.width = S + "px"; canvas.style.height = S + "px";
+    const R0 = S / 2 - 3;
+    G = { c: S / 2, R0, R1: R0 * 0.92, R2: R0 * 0.83, R2p: R0 * 0.75, R3: R0 * 0.36 };
+    G.rTrack = (G.R1 + G.R2) / 2;
+    G.rPocket = (G.R2 + G.R2p) / 2;
+    G.ball = R0 * 0.032;
+    drawStatic();
+  }
+
+  function disc(g, r, fill) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fillStyle = fill; g.fill(); }
+  function ringLine(g, r, w, col) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.lineWidth = w; g.strokeStyle = col; g.stroke(); }
+
+  function drawStatic() {
+    const off = document.createElement("canvas");
+    off.width = off.height = S * dpr;
+    const g = off.getContext("2d");
+    g.scale(dpr, dpr);
+    const { c, R0, R1, R2, R2p, R3 } = G;
+    const n = segments.length, seg = TAU / n;
+    g.translate(c, c);
+
+    // Outer wooden rim
+    let gr = g.createRadialGradient(0, 0, R1, 0, 0, R0);
+    gr.addColorStop(0, "#2b1408"); gr.addColorStop(0.45, "#7a4320"); gr.addColorStop(0.8, "#4a240e"); gr.addColorStop(1, "#1c0c04");
+    disc(g, R0, gr);
+    ringLine(g, R0 - 1.5, 3, "#d4af37");
+    // Polished ball track
+    gr = g.createRadialGradient(0, 0, R2, 0, 0, R1);
+    gr.addColorStop(0, "#3a1e0c"); gr.addColorStop(0.6, "#9a6230"); gr.addColorStop(1, "#4a2810");
+    disc(g, R1, gr);
+    ringLine(g, R1, 2, "#e9c96b");
+
+    // Segments
+    for (let i = 0; i < n; i++) {
+      const a0 = i * seg, a1 = a0 + seg;
+      g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R2, a0, a1); g.closePath();
+      g.fillStyle = segColor(i); g.fill();
+      // pocket band, darker
+      g.beginPath(); g.arc(0, 0, R2, a0, a1); g.arc(0, 0, R2p, a1, a0, true); g.closePath();
+      g.fillStyle = "rgba(0,0,0,.38)"; g.fill();
+    }
+    // subtle sheen across label band
+    gr = g.createRadialGradient(0, 0, R3, 0, 0, R2p);
+    gr.addColorStop(0, "rgba(0,0,0,.35)"); gr.addColorStop(0.5, "rgba(255,255,255,.04)"); gr.addColorStop(1, "rgba(0,0,0,.2)");
+    g.beginPath(); g.arc(0, 0, R2p, 0, TAU); g.arc(0, 0, R3, 0, TAU, true); g.fillStyle = gr; g.fill("evenodd");
+
+    // Frets
+    g.strokeStyle = "#e9c96b"; g.lineWidth = Math.max(1, R0 * 0.006);
+    for (let i = 0; i < n; i++) {
+      const a = i * seg;
+      g.beginPath(); g.moveTo(Math.cos(a) * R3, Math.sin(a) * R3); g.lineTo(Math.cos(a) * R2, Math.sin(a) * R2); g.stroke();
+    }
+    ringLine(g, R2, 2, "#e9c96b");
+    ringLine(g, R2p, 1.5, "#c9a24a");
+    ringLine(g, R3, 2.5, "#e9c96b");
+
+    // Labels
+    const bandLen = R2p - R3 - R0 * 0.07;
+    const maxSize = Math.min(seg * ((R2p + R3) / 2) * 0.62, R0 * 0.075);
+    g.textAlign = "right"; g.textBaseline = "middle";
+    for (let i = 0; i < n; i++) {
+      const label = segments[i].label;
+      let size = maxSize;
+      g.font = `${size}px "Bebas Neue", Impact, sans-serif`;
+      const w = g.measureText(label).width;
+      if (w > bandLen) { size *= bandLen / w; g.font = `${size}px "Bebas Neue", Impact, sans-serif`; }
+      g.save();
+      g.rotate(i * seg + seg / 2);
+      g.fillStyle = i === 0 ? "#fff6c8" : "#f7ecd0";
+      g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 2; g.shadowOffsetY = 1;
+      g.fillText(label, R2p - R0 * 0.035, size * 0.05);
+      g.restore();
+    }
+
+    // Inner cone
+    gr = g.createRadialGradient(0, 0, 0, 0, 0, R3);
+    gr.addColorStop(0, "#9a6230"); gr.addColorStop(0.7, "#5a2e12"); gr.addColorStop(1, "#2b1408");
+    disc(g, R3, gr);
+    // engraved ring text
+    const ring = "★ DUBLIN ★ NIGHTCLUB ★ ROULETTE ★ EST. 2010 ";
+    const rr = R3 * 0.78, fs = Math.max(6, R0 * 0.042);
+    g.font = `${fs}px Limelight, serif`; g.fillStyle = "#e9c96b"; g.textAlign = "center"; g.textBaseline = "middle";
+    for (let i = 0; i < ring.length; i++) {
+      g.save(); g.rotate((i / ring.length) * TAU); g.translate(0, -rr); g.fillText(ring[i], 0, 0); g.restore();
+    }
+    ringLine(g, R3 * 0.64, 1, "rgba(233,201,107,.5)");
+    // Turret arms
+    g.strokeStyle = "#d4af37"; g.lineWidth = R0 * 0.025; g.lineCap = "round";
+    for (let k = 0; k < 4; k++) {
+      const a = k * TAU / 4 + Math.PI / 4, L = R3 * 0.55;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * L, Math.sin(a) * L); g.stroke();
+      gr = g.createRadialGradient(Math.cos(a) * L - 2, Math.sin(a) * L - 2, 0, Math.cos(a) * L, Math.sin(a) * L, R0 * 0.03);
+      gr.addColorStop(0, "#fff6c8"); gr.addColorStop(1, "#8a6a14");
+      g.beginPath(); g.arc(Math.cos(a) * L, Math.sin(a) * L, R0 * 0.028, 0, TAU); g.fillStyle = gr; g.fill();
+    }
+    gr = g.createRadialGradient(-R3 * 0.08, -R3 * 0.08, 0, 0, 0, R3 * 0.26);
+    gr.addColorStop(0, "#fff6c8"); gr.addColorStop(0.5, "#d4af37"); gr.addColorStop(1, "#6b4c0a");
+    disc(g, R3 * 0.24, gr);
+    disc(g, R3 * 0.1, "#3a2a08");
+    disc(g, R3 * 0.06, "#e9c96b");
+
+    staticWheel = off;
+  }
+
+  function render() {
+    if (!staticWheel) return;
+    const { c } = G;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, S, S);
+    ctx.save();
+    ctx.translate(c, c);
+    ctx.rotate(wheelAngle);
+    ctx.drawImage(staticWheel, -c, -c, S, S);
+    if (winIdx >= 0 && !spin) {
+      const seg = TAU / segments.length, a0 = winIdx * seg;
+      ctx.beginPath(); ctx.arc(0, 0, G.R2, a0, a0 + seg); ctx.arc(0, 0, G.R3, a0 + seg, a0, true); ctx.closePath();
+      ctx.fillStyle = `rgba(255,214,90,${0.22 + 0.2 * Math.sin(hlT * 7)})`;
+      ctx.shadowColor = "#ffd65a"; ctx.shadowBlur = 18;
+      ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = "#ffe9a0"; ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+    ctx.restore();
+
+    // Ball
+    const bx = c + ballR * Math.cos(ballAngle), by = c + ballR * Math.sin(ballAngle), br = G.ball;
+    ctx.beginPath(); ctx.arc(bx + br * 0.25, by + br * 0.35, br, 0, TAU); ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fill();
+    const bg = ctx.createRadialGradient(bx - br * 0.35, by - br * 0.4, br * 0.1, bx, by, br);
+    bg.addColorStop(0, "#ffffff"); bg.addColorStop(0.6, "#e6e2da"); bg.addColorStop(1, "#8f8a80");
+    ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fillStyle = bg; ctx.fill();
+
+    // Fixed glare
+    const gl = ctx.createRadialGradient(c * 0.65, c * 0.55, 0, c * 0.65, c * 0.55, c * 1.1);
+    gl.addColorStop(0, "rgba(255,255,255,.13)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.beginPath(); ctx.arc(c, c, G.R0, 0, TAU); ctx.fillStyle = gl; ctx.fill();
+  }
+
+  const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+  const easeOutQuart = (x) => 1 - Math.pow(1 - x, 4);
+  function bounce(x) {
+    const n1 = 7.5625, d1 = 2.75;
+    if (x < 1 / d1) return n1 * x * x;
+    if (x < 2 / d1) return n1 * (x -= 1.5 / d1) * x + 0.75;
+    if (x < 2.5 / d1) return n1 * (x -= 2.25 / d1) * x + 0.9375;
+    return n1 * (x -= 2.625 / d1) * x + 0.984375;
+  }
+
+  function startSpin() {
+    if (spin || !$("overlay").hidden) return;
+    if (fund < SPIN_COST) { hitAtm(); return; }
+    fund -= SPIN_COST; updateFund();
+    sfx.coin();
+    const n = segments.length, seg = TAU / n;
+    const win = Math.floor(Math.random() * n);
+    const w0 = wheelAngle, wd = TAU * (1.6 + Math.random() * 0.8);
+    const w1 = w0 + wd;
+    const target = w1 + win * seg + seg / 2 + (Math.random() - 0.5) * seg * 0.3;
+    const b0 = ballAngle, turns = TAU * 5;
+    let b1 = target - TAU * Math.ceil((target - (b0 - turns)) / TAU);
+    spin = { t0: performance.now(), D: reduced ? 2500 : 6500, w0, wd, b0, b1, win, lastIdx: -1, lastTick: 0 };
+    winIdx = -1;
+    setControls(true);
+  }
+
+  function stepSpin(now) {
+    const s = spin;
+    const p = Math.min(1, (now - s.t0) / s.D);
+    wheelAngle = s.w0 + s.wd * easeOutCubic(p);
+    ballAngle = s.b0 + (s.b1 - s.b0) * easeOutQuart(p);
+    if (p < 0.06) ballR = G.rPocket + (G.rTrack - G.rPocket) * (p / 0.06);
+    else if (p < 0.55) ballR = G.rTrack;
+    else if (p < 0.85) ballR = G.rTrack + (G.rPocket - G.rTrack) * bounce((p - 0.55) / 0.3);
+    else ballR = G.rPocket;
+
+    if (p > 0.5) {
+      const seg = TAU / segments.length;
+      const idx = Math.floor(mod(ballAngle - wheelAngle, TAU) / seg);
+      if (idx !== s.lastIdx) {
+        s.lastIdx = idx;
+        if (now - s.lastTick > 32) { sfx.tick(); s.lastTick = now; }
+      }
+    }
+    if (p >= 1) finishSpin();
+  }
+
+  function finishSpin() {
+    const s = spin;
+    wheelAngle = mod(wheelAngle, TAU);
+    ballRel = mod(ballAngle - wheelAngle, TAU);
+    ballAngle = wheelAngle + ballRel;
+    winIdx = s.win; hlT = 0;
+    spin = null;
+    const club = segments[winIdx];
+    history.unshift({ label: club.label, cls: segClass(winIdx) });
+    renderHistory();
+    if (club === ZERO) sfx.lose(); else { sfx.win(); coins(); }
+    setTimeout(() => showResult(club), 900);
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (spin) stepSpin(now);
+    else {
+      wheelAngle += dt * (reduced ? 0 : 0.12);
+      ballAngle = wheelAngle + ballRel;
+      ballR = G.rPocket;
+    }
+    hlT += dt;
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  /* ================= UI ================= */
+  function updateFund() {
+    $("fund").textContent = "€" + fund.toFixed(2);
+    $("fund").classList.toggle("low", fund < SPIN_COST);
+    const btn = $("spin");
+    if (fund < SPIN_COST) {
+      btn.textContent = "ATM"; btn.classList.add("atm");
+      $("cost").textContent = "Skint. Hit the ATM (€3 charge, obviously).";
+    } else {
+      btn.textContent = "Spin"; btn.classList.remove("atm");
+      $("cost").innerHTML = "€5 a spin &middot; or hit space";
+    }
+  }
+  function hitAtm() {
+    sfx.atm();
+    fund += START_FUND - 3;
+    updateFund();
+    setTicker("ATM: €50 WITHDRAWN ★ €3 FEE ★ YOUR MA HAS BEEN NOTIFIED ★ PLACE YOUR BETS");
+  }
+  function setControls(busy) {
+    $("spin").disabled = busy;
+    document.querySelectorAll("#era button").forEach((b) => (b.disabled = busy));
+  }
+  function renderHistory() {
+    const ol = $("history");
+    ol.innerHTML = "";
+    history.slice(0, 8).forEach((h) => {
+      const li = document.createElement("li");
+      li.className = h.cls; li.textContent = h.label;
+      ol.appendChild(li);
+    });
+  }
+
+  const today = new Date();
+  const dayName = today.toLocaleDateString("en-IE", { weekday: "long" });
+  const dateStr = today.toLocaleDateString("en-IE", { weekday: "short", day: "numeric", month: "short" }).toUpperCase();
+  const defaultTicker = `TONIGHT: ${dateStr} ★ PLACE YOUR BETS ★ €5 A SPIN ★ NO RUNNERS ★ OVER 21s ONLY ★ LAST NITELINK 3AM ★ THE WHEEL DECIDES`;
+  function setTicker(text) { $("ticker").textContent = text + "   ★   "; }
+
+  function showResult(club) {
+    current = club;
+    const isOld = club.era === "old", isZero = club.era === "zero";
+    $("rName").textContent = club.name;
+    $("rWhere").textContent = club.where;
+    const stamp = $("rStamp");
+    stamp.className = "stamp " + club.era;
+    stamp.textContent = isZero ? "HOUSE WINS" : isOld ? `CLASS OF '${club.year}` : "OPEN TONIGHT*";
+    $("rNightLbl").textContent = isOld ? `${dayName}, 20${club.year}` : `Tonight (${dayName})`;
+    $("rNight").textContent = pick(club.nights);
+    $("rDoor").textContent = isZero ? "Driver verdict: “Have yis the right change?”" : pick(DOOR);
+    $("rDress").textContent = pick(DRESS[club.era]);
+    const q = isZero ? 2 : 1 + Math.floor(Math.random() * 5);
+    $("rQueue").innerHTML = Array.from({ length: 5 }, (_, i) => `<i class="${i < q ? "on" : ""}"></i>`).join("") +
+      `<em>${isZero ? "Taxi rank queue: worse" : QUEUE[q - 1]}</em>`;
+    $("rPromo").textContent = pick(club.promos);
+    $("rNote").textContent = isZero
+      ? "The green pocket. Better luck next weekend."
+      : isOld ? "Closed years ago. Time machine not included. Bring a Nokia for authenticity."
+      : "*Listing invented. Ring ahead, or just go and find out.";
+    $("going").textContent = isZero ? "Fine. Home." : "Grand, we're going";
+    $("again").textContent = fund >= SPIN_COST ? `Spin again (€${SPIN_COST})` : "Hit the ATM";
+    $("overlay").hidden = false;
+    $("going").focus();
+  }
+
+  function closeResult(going) {
+    $("overlay").hidden = true;
+    setControls(false);
+    if (going && current) {
+      setTicker(current === ZERO
+        ? "NEXT STOP: HOME ★ VIA THE CHIPPER ★ THE HOUSE ALWAYS WINS"
+        : `NEXT STOP: ${current.name.toUpperCase()} ★ ${current.where.toUpperCase()} ★ ENJOY YOURSELVES ★ TEXT WHEN YOU GET HOME`);
+    }
+    $("spin").focus();
+  }
+
+  function coins() {
+    if (reduced) return;
+    for (let i = 0; i < 26; i++) {
+      const el = document.createElement("div");
+      el.className = "coin"; el.textContent = "€";
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.animationDuration = 1.6 + Math.random() * 1.6 + "s";
+      el.style.animationDelay = Math.random() * 0.6 + "s";
+      el.addEventListener("animationend", () => el.remove());
+      document.body.appendChild(el);
+    }
+  }
+
+  function placeBulbs() {
+    const box = $("marquee");
+    box.querySelectorAll(".bulb").forEach((b) => b.remove());
+    const inset = 12, gap = 24;
+    const W = box.clientWidth - inset * 2, H = box.clientHeight - inset * 2;
+    const per = 2 * (W + H), n = Math.round(per / gap);
+    for (let i = 0; i < n; i++) {
+      let d = (i * per) / n, x, y;
+      if (d < W) { x = d; y = 0; }
+      else if ((d -= W) < H) { x = W; y = d; }
+      else if ((d -= H) < W) { x = W - d; y = H; }
+      else { d -= W; x = 0; y = H - d; }
+      const b = document.createElement("i");
+      b.className = "bulb";
+      b.style.left = inset + x + "px"; b.style.top = inset + y + "px";
+      b.style.animationDelay = -(i % 3) * 0.3 + "s";
+      box.appendChild(b);
+    }
+  }
+
+  function buildSkyline() {
+    const NS = "http://www.w3.org/2000/svg";
+    const el = (tag, attrs, parent) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      parent.appendChild(e); return e;
+    };
+    // seeded random so the skyline is the same each load
+    let seed = 2010;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const g = $("houses");
+    const doors = ["#c8102e", "#1f4e9c", "#1d7a46", "#f2c200", "#6a2c8a", "#d9541e"];
+    let x = -10;
+    while (x < 1210) {
+      const w = 34 + Math.floor(rnd() * 34), h = 34 + Math.floor(rnd() * 46), top = 190 - h;
+      el("rect", { x, y: top, width: w, height: h, fill: "#06140f", stroke: "rgba(212,175,55,.22)", "stroke-width": 1 }, g);
+      if (rnd() > 0.35) el("rect", { x: x + 6 + rnd() * (w - 20), y: top - 8, width: 9, height: 8, fill: "#06140f", stroke: "rgba(212,175,55,.22)" }, g);
+      const cols = Math.max(2, Math.floor(w / 13)), rows = Math.floor((h - 18) / 13);
+      for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+        if (rnd() < 0.5) continue;
+        el("rect", { x: x + 5 + k * ((w - 10) / cols), y: top + 6 + r * 13, width: 5, height: 7,
+          fill: rnd() < 0.75 ? "#ffcf6b" : "#9fd6ff", opacity: (0.35 + rnd() * 0.5).toFixed(2) }, g);
+      }
+      if (rnd() > 0.55) {
+        const dx = x + w / 2 - 3;
+        el("rect", { x: dx, y: 180, width: 6, height: 10, fill: doors[Math.floor(rnd() * doors.length)] }, g);
+        el("path", { d: `M${dx} 180 a3 3 0 0 1 6 0`, fill: "#ffe7a0", opacity: ".7" }, g);
+      }
+      x += w;
+    }
+    const lw = $("libertyWindows");
+    for (let r = 0; r < 14; r++) for (let k = 0; k < 4; k++) {
+      if (rnd() < 0.45) continue;
+      el("rect", { x: 457 + k * 10.5, y: 82 + r * 7.5, width: 6, height: 4, fill: "#ffcf6b", opacity: (0.4 + rnd() * 0.5).toFixed(2) }, lw);
+    }
+  }
+
+  function starClip(el, points, r1, r2) {
+    const pts = [];
+    for (let i = 0; i < points * 2; i++) {
+      const a = (i / (points * 2)) * TAU - Math.PI / 2, r = i % 2 ? r2 : r1;
+      pts.push(`${(50 + Math.cos(a) * r).toFixed(1)}% ${(50 + Math.sin(a) * r).toFixed(1)}%`);
+    }
+    el.style.clipPath = `polygon(${pts.join(",")})`;
+  }
+
+  /* ================= WIRE UP ================= */
+  $("spin").addEventListener("click", startSpin);
+  $("again").addEventListener("click", () => { closeResult(false); startSpin(); });
+  $("going").addEventListener("click", () => closeResult(true));
+  $("overlay").addEventListener("click", (e) => { if (e.target === $("overlay")) closeResult(false); });
+  $("era").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || spin || b.classList.contains("on")) return;
+    sfx.click();
+    document.querySelectorAll("#era button").forEach((x) => x.classList.toggle("on", x === b));
+    era = b.dataset.era;
+    buildSegments(); drawStatic();
+  });
+  $("mute").addEventListener("click", () => {
+    muted = !muted;
+    $("mute").textContent = `[ SOUND: ${muted ? "OFF" : "ON"} ]`;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && $("overlay").hidden && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); startSpin(); }
+    else if (e.key === "Escape" && !$("overlay").hidden) closeResult(false);
+  });
+  let rt;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(resize, 120); });
+  if (window.ResizeObserver) new ResizeObserver(placeBulbs).observe($("marquee"));
+
+  buildSegments();
+  buildSkyline();
+  starClip($("burst"), 12, 50, 38);
+  setTicker(defaultTicker);
+  updateFund();
+  resize();
+  placeBulbs();
+  requestAnimationFrame(frame);
+  document.fonts && document.fonts.ready.then(drawStatic);
+})();
+</script>
+</body>
+</html>

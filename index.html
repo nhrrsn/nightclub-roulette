@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dublin Nightclub Roulette</title>
+  <meta name="description" content="Spin the wheel to decide your Dublin night out. Featuring modern Dublin institutions and legendary 2000s clubs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Courier+Prime:wght@400;700&family=DM+Sans:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --felt-dark: #072013;
+      --felt-mid: #0c3620;
+      --felt-light: #134a2d;
+      --mahogany-dark: #260d07;
+      --mahogany-mid: #4a1c10;
+      --mahogany-light: #6e2d1a;
+      --gold-bright: #f7dc84;
+      --gold-mid: #d4a644;
+      --gold-dark: #8c651c;
+      --crimson: #a81c24;
+      --crimson-bright: #d42832;
+      --cream: #f8f1dc;
+      --paper: #f3e9ce;
+      --ink: #1a1410;
+      --muted-gold: #c7b485;
+      --green-coppers: #0e703c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--felt-dark);
+      color: var(--cream);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Authentic Casino Baize Felt Texture */
+    body {
+      background-image:
+        radial-gradient(ellipse at 50% 18%, rgba(28, 102, 61, 0.42) 0%, rgba(11, 48, 28, 0.65) 50%, rgba(5, 22, 13, 0.96) 100%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+      background-attachment: fixed;
+      position: relative;
+    }
+
+    /* Outer Mahogany & Brass Casino Table Frame */
+    .table-frame {
+      min-height: 100vh;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 18px 36px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: clip;
+    }
+
+    button,
+    #wheelCanvas {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Decorative felt table border lines */
+    .felt-rail {
+      border: 2px solid rgba(212, 166, 68, 0.35);
+      border-radius: 28px;
+      padding: 18px 20px 24px;
+      position: relative;
+      overflow-x: clip;
+      background: radial-gradient(circle at 50% 0%, rgba(25, 96, 56, 0.25), transparent 65%);
+      box-shadow:
+        inset 0 0 60px rgba(0, 0, 0, 0.45),
+        0 0 0 6px rgba(40, 14, 7, 0.65),
+        0 0 0 8px rgba(212, 166, 68, 0.32),
+        0 24px 60px rgba(0, 0, 0, 0.6);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Corner Brass Ornaments */
+    .felt-rail::before,
+    .felt-rail::after {
+      content: "✦";
+      position: absolute;
+      color: var(--gold-mid);
+      font-size: 14px;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    .felt-rail::before { top: 10px; left: 14px; }
+    .felt-rail::after { top: 10px; right: 14px; }
+
+    /* Top Utility Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      font-family: 'Courier Prime', monospace;
+      font-size: 12px;
+      color: var(--muted-gold);
+      letter-spacing: 0.04em;
+    }
+
+    .est-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(212, 166, 68, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e83b3b;
+      box-shadow: 0 0 8px #ff5454;
+      animation: pulse-dot 1.6s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .util-btn {
+      background: rgba(18, 9, 6, 0.65);
+      border: 1px solid rgba(212, 166, 68, 0.5);
+      color: var(--gold-bright);
+      font-family: 'Oswald', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .util-btn:hover {
+      background: rgba(212, 166, 68, 0.2);
+      border-color: var(--gold-bright);
+      transform: translateY(-1px);
+    }
+
+    /* Vintage Marquee Header with Dublin Skyline */
+    .marquee-wrap {
+      position: relative;
+      text-align: center;
+      margin: 0 auto 18px;
+      max-width: 820px;
+      width: 100%;
+    }
+
+    .skyline-svg {
+      display: block;
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      margin: 0 auto -12px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+      opacity: 0.92;
+    }
+
+    .marquee-sign {
+      position: relative;
+      background: linear-gradient(180deg, #42120b 0%, #240805 55%, #3a1009 100%);
+      border: 3px solid var(--gold-mid);
+      border-radius: 16px;
+      padding: 14px 28px 12px;
+      box-shadow:
+        0 0 0 2px #1c0704,
+        0 0 0 5px var(--gold-dark),
+        0 12px 28px rgba(0, 0, 0, 0.65),
+        inset 0 2px 14px rgba(247, 220, 132, 0.16);
+      overflow: hidden;
+    }
+
+    /* Chasing Warm Incandescent Bulbs */
+    .bulb-row {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .bulb-row.top { top: 4px; }
+    .bulb-row.bottom { bottom: 4px; }
+
+    .bulb {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff3c4;
+      box-shadow: 0 0 6px #ffbe3b, 0 0 10px rgba(255, 162, 31, 0.8);
+      opacity: 0.45;
+      transition: opacity 0.18s;
+    }
+    .bulb.lit {
+      opacity: 1;
+      background: #fff9df;
+      box-shadow: 0 0 8px #ffd45e, 0 0 14px #ff9900;
+    }
+    .marquee-sign.celebrating .bulb.lit {
+      background: #ffffff;
+      box-shadow: 0 0 10px #ffe580, 0 0 18px #ff4d4d;
+    }
+
+    .marquee-title {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+      font-weight: 900;
+      font-size: clamp(1.35rem, 3.6vw, 2.55rem);
+      line-height: 1.1;
+      letter-spacing: 0.04em;
+      background: linear-gradient(180deg, #fff6cf 0%, #f1c453 48%, #b88224 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.85));
+      margin: 4px 0;
+    }
+
+    .marquee-sub {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(0.72rem, 1.5vw, 0.88rem);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #f2d79c;
+      opacity: 0.92;
+    }
+
+    /* Main Casino Floor Two-Column Grid */
+    .casino-floor {
+      display: grid;
+      grid-template-columns: minmax(310px, 1.08fr) minmax(310px, 0.92fr);
+      gap: 26px;
+      align-items: start;
+      flex: 1;
+    }
+
+    /* Left Column: Wheel Stage + Controls */
+    .wheel-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: min(100%, 490px);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.72));
+      cursor: pointer;
+    }
+
+    #confettiCanvas {
+      position: absolute;
+      inset: -30px;
+      width: calc(100% + 60px);
+      height: calc(100% + 60px);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Tactile Arcade Spin Button */
+    .spin-console {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .spin-btn {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      padding: 15px 28px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fff9e8;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
+      background: linear-gradient(180deg, #e0313b 0%, #b51922 52%, #820f16 100%);
+      border: 3px solid var(--gold-bright);
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow:
+        0 6px 0 #4d080c,
+        0 8px 0 #704d13,
+        0 14px 24px rgba(0, 0, 0, 0.65),
+        inset 0 2px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+
+    .spin-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow:
+        0 1px 0 #4d080c,
+        0 3px 0 #704d13,
+        0 5px 12px rgba(0, 0, 0, 0.65),
+        inset 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .spin-btn:disabled {
+      filter: grayscale(0.25) brightness(0.78);
+      cursor: wait;
+      transform: translateY(3px);
+      box-shadow:
+        0 3px 0 #4d080c,
+        0 5px 0 #704d13,
+        0 8px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .spin-hint {
+      font-family: 'Courier Prime', monospace;
+      font-size: 12px;
+      color: var(--muted-gold);
+      opacity: 0.85;
+      text-align: center;
+    }
+
+    /* Casino Legend Under Wheel */
+    .wheel-legend {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      margin-top: 6px;
+      padding: 8px 14px;
+      border-top: 1px solid rgba(212, 166, 68, 0.22);
+      border-bottom: 1px solid rgba(212, 166, 68, 0.22);
+      font-family: 'Oswald', sans-serif;
+      font-size: 11.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #e5d2a4;
+      width: 100%;
+      max-width: 470px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      border: 1px solid var(--gold-mid);
+      display: inline-block;
+    }
+    .swatch.red { background: var(--crimson); }
+    .swatch.black { background: #18181b; }
+    .swatch.green { background: var(--green-coppers); }
+
+    /* Casino Scoreboard / Recent Spins History */
+    .history-board {
+      width: 100%;
+      max-width: 470px;
+      margin-top: 12px;
+      background: #100c0a;
+      border: 2px solid var(--gold-dark);
+      border-radius: 10px;
+      padding: 9px 12px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-mid);
+      margin-bottom: 6px;
+    }
+
+    .history-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+      min-height: 28px;
+      align-items: center;
+    }
+
+    .history-empty {
+      font-family: 'Courier Prime', monospace;
+      font-size: 12px;
+      color: #7d705c;
+      font-style: italic;
+    }
+
+    .hist-pill {
+      flex-shrink: 0;
+      font-family: 'Oswald', sans-serif;
+      font-size: 11.5px;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 5px;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .hist-pill:hover { transform: scale(1.05); }
+    .hist-pill.red { background: var(--crimson); }
+    .hist-pill.black { background: #26262b; }
+    .hist-pill.green { background: var(--green-coppers); border-color: var(--gold-bright); }
+
+    /* Right Column: Vintage Club Flyer / Result Placard */
+    .result-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Idle / Attract Casino Table Placard */
+    .attract-card {
+      background: linear-gradient(160deg, rgba(16, 62, 36, 0.88), rgba(8, 32, 19, 0.94));
+      border: 2px solid var(--gold-mid);
+      border-radius: 18px;
+      padding: 26px 24px;
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 5px rgba(10, 38, 22, 0.9),
+        inset 0 0 0 6px rgba(212, 166, 68, 0.35);
+      text-align: center;
+    }
+
+    .attract-badge {
+      display: inline-block;
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-mid);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    .attract-card h2 {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+      font-size: 1.55rem;
+      color: var(--gold-bright);
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
+
+    .attract-card p {
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: #e4decb;
+      margin-bottom: 16px;
+    }
+
+    .house-rules {
+      text-align: left;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(212, 166, 68, 0.3);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 10px;
+    }
+
+    .house-rules h3 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 8px;
+    }
+
+    .house-rules ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.88rem;
+      color: #dfd4b8;
+    }
+
+    .house-rules li::before {
+      content: "♠ ";
+      color: var(--gold-mid);
+      margin-right: 4px;
+    }
+
+    /* Spinning Tension Card */
+    .spinning-banner {
+      display: none;
+      background: linear-gradient(180deg, #3b0e08, #1f0604);
+      border: 2px solid var(--gold-bright);
+      border-radius: 18px;
+      padding: 36px 24px;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+    }
+
+    .spinning-banner.visible {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .spinning-ticker {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin: 14px 0 8px;
+      min-height: 44px;
+    }
+
+    .spinning-sub {
+      font-family: 'Courier Prime', monospace;
+      font-size: 13px;
+      color: #e3c28a;
+    }
+
+    /* Landed Club Flyer / VIP Ticket Card */
+    .club-card {
+      display: none;
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 3px solid var(--gold-mid);
+      box-shadow:
+        0 0 0 2px #1a0b05,
+        0 18px 40px rgba(0, 0, 0, 0.65);
+      position: relative;
+    }
+
+    .club-card.visible {
+      display: block;
+      animation: cardPop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.12);
+    }
+
+    @keyframes cardPop {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px) rotate(-0.8deg); }
+      100% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Flyer Top Masthead */
+    .club-masthead {
+      padding: 16px 20px 14px;
+      color: #fff9ea;
+      position: relative;
+      border-bottom: 3px dashed rgba(243, 233, 206, 0.55);
+    }
+
+    .club-masthead.red {
+      background: linear-gradient(135deg, #9c161e 0%, #5e0b10 100%);
+    }
+    .club-masthead.black {
+      background: linear-gradient(135deg, #25252b 0%, #0f0f12 100%);
+    }
+    .club-masthead.green {
+      background: linear-gradient(135deg, #0d6e3b 0%, #063d20 100%);
+    }
+
+    .club-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .slot-badge {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(247, 220, 132, 0.65);
+      color: var(--gold-bright);
+    }
+
+    .era-stamp {
+      font-family: 'Courier Prime', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--gold-bright);
+      color: #1f1408;
+    }
+
+    .era-stamp.ghost {
+      background: #e6d6b5;
+      color: #2b1d12;
+      border: 1px dashed #6b4e2d;
+    }
+
+    .club-name {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+      font-size: clamp(1.45rem, 2.8vw, 1.95rem);
+      line-height: 1.15;
+      color: #fff8df;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+      margin-bottom: 4px;
+    }
+
+    .club-address {
+      font-family: 'Courier Prime', monospace;
+      font-size: 12.5px;
+      color: #f3ddb0;
+      opacity: 0.95;
+    }
+
+    /* Flyer Body */
+    .club-body {
+      padding: 16px 20px 18px;
+      background-image: radial-gradient(rgba(130, 96, 40, 0.08) 1px, transparent 0);
+      background-size: 14px 14px;
+    }
+
+    /* Tonight's Event Box */
+    .tonight-box {
+      background: #1b1410;
+      color: #fff6dc;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 13px;
+      border-left: 5px solid var(--gold-mid);
+    }
+
+    .box-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tonight-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.18rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      margin-bottom: 5px;
+    }
+
+    .tonight-music {
+      font-size: 0.85rem;
+      color: #dfd0b4;
+      line-height: 1.4;
+    }
+
+    /* Tacky-Charming Drinks Promo Tent Card */
+    .promo-strip {
+      background: linear-gradient(135deg, #fff5cc 0%, #f5da7d 100%);
+      border: 2px dashed #9e1b22;
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 13px;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+    }
+
+    .promo-header {
+      font-family: 'Oswald', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8f1119;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .promo-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .promo-tag {
+      background: #9e1b22;
+      color: #fff9e6;
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 4px 10px;
+      border-radius: 5px;
+      box-shadow: 0 2px 0 #590a0f;
+    }
+
+    /* Details Grid: Door Tax, Bouncer Verdict, 3AM Feed */
+    .intel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.87rem;
+    }
+
+    .intel-row {
+      display: grid;
+      grid-template-columns: 98px 1fr;
+      gap: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px dotted rgba(90, 68, 40, 0.35);
+      align-items: baseline;
+    }
+
+    .intel-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .intel-key {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #6b4b22;
+    }
+
+    .intel-val {
+      font-family: 'DM Sans', sans-serif;
+      color: #211811;
+      line-height: 1.38;
+      font-weight: 500;
+    }
+
+    /* Ghost Disclaimer Banner for 2000s R.I.P. Clubs */
+    .ghost-notice {
+      display: none;
+      background: #2b221c;
+      color: #f0d7a3;
+      font-family: 'Courier Prime', monospace;
+      font-size: 11.5px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      margin-bottom: 13px;
+      border: 1px dashed var(--gold-mid);
+      line-height: 1.4;
+    }
+    .ghost-notice.visible { display: block; }
+
+    /* Card Action Row */
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .action-btn.primary {
+      background: #0d4f2b;
+      color: #fff8e3;
+      border: 2px solid #08331b;
+      box-shadow: 0 3px 0 #062413;
+    }
+    .action-btn.primary:hover {
+      background: #126939;
+    }
+
+    .action-btn.secondary {
+      background: #e6d7b3;
+      color: #2b1d12;
+      border: 2px solid #a68549;
+      box-shadow: 0 3px 0 #8a6c37;
+    }
+    .action-btn.secondary:hover {
+      background: #f0e4c6;
+    }
+
+    /* Footer */
+    .table-footer {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(212, 166, 68, 0.24);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: 'Courier Prime', monospace;
+      font-size: 11.5px;
+      color: rgba(219, 198, 152, 0.75);
+    }
+
+    /* All Clubs Ledger Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 14, 9, 0.84);
+      z-index: 100;
+      padding: 20px 14px;
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 780px;
+      background: #0c2c1b;
+      border: 3px solid var(--gold-mid);
+      border-radius: 16px;
+      padding: 20px;
+      margin: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(212, 166, 68, 0.35);
+    }
+
+    .modal-head h2 {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+      font-size: 1.3rem;
+      color: var(--gold-bright);
+    }
+
+    .modal-close {
+      background: #8f141c;
+      color: #fff;
+      border: 1px solid var(--gold-bright);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+
+    .club-roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .roster-item {
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(212, 166, 68, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: left;
+      color: var(--cream);
+    }
+    .roster-item:hover {
+      border-color: var(--gold-bright);
+      background: rgba(212, 166, 68, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .roster-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+
+    .roster-num {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 3px;
+      color: #fff;
+      font-weight: 700;
+    }
+    .roster-num.red { background: var(--crimson); }
+    .roster-num.black { background: #232329; }
+    .roster-num.green { background: var(--green-coppers); }
+
+    .roster-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      color: var(--gold-bright);
+      margin-bottom: 2px;
+    }
+
+    .roster-sub {
+      font-size: 12px;
+      color: #cbbfa3;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1b0b06;
+      color: var(--gold-bright);
+      border: 2px solid var(--gold-mid);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 900px) {
+      .casino-floor {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .wheel-stage {
+        max-width: 420px;
+      }
+      .felt-rail {
+        padding: 14px 14px 20px;
+        border-radius: 20px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .table-frame {
+        padding: 8px 8px 22px;
+      }
+      .felt-rail {
+        padding: 12px 11px 16px;
+        border-radius: 18px;
+      }
+      .top-bar {
+        font-size: 11px;
+        margin-bottom: 6px;
+        justify-content: space-between;
+      }
+      .est-pill {
+        padding: 4px 8px;
+      }
+      .util-btn {
+        min-height: 36px;
+        padding: 6px 10px;
+      }
+      .marquee-wrap {
+        margin-bottom: 12px;
+      }
+      .skyline-svg {
+        margin-bottom: -8px;
+      }
+      .marquee-sign {
+        padding: 10px 12px 9px;
+      }
+      .marquee-sub {
+        letter-spacing: 0.12em;
+      }
+      .wheel-stage {
+        width: min(100%, 340px);
+        margin-bottom: 12px;
+      }
+      .intel-row {
+        grid-template-columns: 82px 1fr;
+      }
+      .spin-btn {
+        font-size: 1.18rem;
+        padding: 13px 18px;
+        min-height: 52px;
+      }
+      .action-btn {
+        min-height: 44px;
+      }
+      .card-actions {
+        flex-direction: column;
+      }
+      .club-roster-grid {
+        grid-template-columns: 1fr;
+      }
+      .modal-sheet {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="table-frame">
+    <div class="felt-rail">
+      <!-- Top Casino Utility Strip -->
+      <div class="top-bar">
+        <div class="est-pill">
+          <span class="live-dot"></span>
+          <span>Dublin 2 &amp; Beyond · Late Night Edition</span>
+        </div>
+        <div class="top-controls">
+          <button class="util-btn" id="rosterBtn" type="button">♣ All Clubs (18)</button>
+          <button class="util-btn" id="soundBtn" type="button" aria-pressed="true">🔊 SFX: ON</button>
+        </div>
+      </div>
+
+      <!-- Dublin Skyline & Vintage Casino Marquee -->
+      <header class="marquee-wrap">
+        <!-- Custom Dublin Skyline SVG: Ha'penny Bridge, Custom House Dome, The Spire, Poolbeg Chimneys -->
+        <svg class="skyline-svg" viewBox="0 0 760 98" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Dublin Skyline featuring Ha'penny Bridge, The Spire, and Poolbeg Chimneys">
+          <defs>
+            <linearGradient id="goldSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f7dc84" />
+              <stop offset="100%" stop-color="#a87924" />
+            </linearGradient>
+            <linearGradient id="spireGlow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff8d6" />
+              <stop offset="100%" stop-color="#c99738" />
+            </linearGradient>
+          </defs>
+
+          <!-- Subtle stars -->
+          <circle cx="92" cy="24" r="1.5" fill="#f7dc84" opacity="0.7" />
+          <circle cx="176" cy="14" r="1.2" fill="#f7dc84" opacity="0.55" />
+          <circle cx="298" cy="20" r="1.6" fill="#f7dc84" opacity="0.65" />
+          <circle cx="485" cy="18" r="1.4" fill="#f7dc84" opacity="0.6" />
+          <circle cx="672" cy="22" r="1.5" fill="#f7dc84" opacity="0.7" />
+
+          <!-- Georgian Terrace Left -->
+          <path d="M24 94 V64 H52 V56 H86 V94 Z" fill="#170a05" stroke="url(#goldSky)" stroke-width="1.3" />
+          <rect x="31" y="70" width="5" height="8" fill="#f5ca5e" opacity="0.75" />
+          <rect x="41" y="70" width="5" height="8" fill="#f5ca5e" opacity="0.4" />
+          <rect x="60" y="63" width="6" height="9" fill="#f5ca5e" opacity="0.7" />
+          <rect x="72" y="63" width="6" height="9" fill="#f5ca5e" opacity="0.75" />
+
+          <!-- Ha'penny Bridge -->
+          <g stroke="url(#goldSky)" stroke-width="1.8" stroke-linecap="round">
+            <path d="M98 92 Q168 50 238 92" fill="none" />
+            <path d="M106 92 Q168 62 230 92" fill="none" stroke-width="1.2" opacity="0.8" />
+            <line x1="128" y1="78" x2="128" y2="92" stroke-width="1" />
+            <line x1="148" y1="70" x2="148" y2="92" stroke-width="1" />
+            <line x1="168" y1="67" x2="168" y2="92" stroke-width="1" />
+            <line x1="188" y1="70" x2="188" y2="92" stroke-width="1" />
+            <line x1="208" y1="78" x2="208" y2="92" stroke-width="1" />
+            <!-- Bridge Lamps -->
+            <line x1="138" y1="72" x2="138" y2="62" stroke-width="1.2" />
+            <circle cx="138" cy="60" r="2.6" fill="#fff2b2" stroke="none" />
+            <line x1="168" y1="67" x2="168" y2="54" stroke-width="1.2" />
+            <circle cx="168" cy="52" r="3" fill="#fff2b2" stroke="none" />
+            <line x1="198" y1="72" x2="198" y2="62" stroke-width="1.2" />
+            <circle cx="198" cy="60" r="2.6" fill="#fff2b2" stroke="none" />
+          </g>
+
+          <!-- Custom House / Four Courts Dome -->
+          <g>
+            <path d="M254 94 V68 H346 V94 Z" fill="#170a05" stroke="url(#goldSky)" stroke-width="1.3" />
+            <path d="M282 68 V54 H318 V68 Z" fill="#170a05" stroke="url(#goldSky)" stroke-width="1.3" />
+            <path d="M285 54 Q300 32 315 54 Z" fill="#195c3c" stroke="url(#goldSky)" stroke-width="1.3" />
+            <line x1="300" y1="36" x2="300" y2="27" stroke="#f7dc84" stroke-width="1.5" />
+            <circle cx="300" cy="26" r="2" fill="#f7dc84" />
+            <!-- Columns -->
+            <line x1="266" y1="70" x2="266" y2="92" stroke="#d4a644" stroke-width="1" opacity="0.65" />
+            <line x1="278" y1="70" x2="278" y2="92" stroke="#d4a644" stroke-width="1" opacity="0.65" />
+            <line x1="322" y1="70" x2="322" y2="92" stroke="#d4a644" stroke-width="1" opacity="0.65" />
+            <line x1="334" y1="70" x2="334" y2="92" stroke="#d4a644" stroke-width="1" opacity="0.65" />
+          </g>
+
+          <!-- THE SPIRE OF DUBLIN -->
+          <g>
+            <polygon points="376,94 380,6 384,94" fill="url(#spireGlow)" />
+            <circle cx="380" cy="6" r="3.4" fill="#fff9db" opacity="0.95" />
+            <circle cx="380" cy="6" r="7.5" fill="#f7dc84" opacity="0.22" />
+          </g>
+
+          <!-- Mid-city Georgian / Convention Centre silhouette -->
+          <path d="M402 94 V62 H444 V70 H474 V56 H510 V94 Z" fill="#170a05" stroke="url(#goldSky)" stroke-width="1.3" />
+          <rect x="412" y="70" width="5" height="8" fill="#f5ca5e" opacity="0.6" />
+          <rect x="424" y="70" width="5" height="8" fill="#f5ca5e" opacity="0.85" />
+          <rect x="482" y="64" width="6" height="8" fill="#f5ca5e" opacity="0.7" />
+          <rect x="494" y="64" width="6" height="8" fill="#f5ca5e" opacity="0.45" />
+
+          <!-- ICONIC POOLBEG CHIMNEYS (Red & White Stripes!) -->
+          <g>
+            <!-- Power Station Base -->
+            <rect x="546" y="74" width="102" height="20" fill="#170a05" stroke="url(#goldSky)" stroke-width="1.3" />
+            <!-- Left Chimney -->
+            <polygon points="566,74 570,18 578,18 582,74" fill="#f2ead3" stroke="#1c0d07" stroke-width="0.9" />
+            <polygon points="569.3,28 578.7,28 579.4,37 568.6,37" fill="#c7262e" />
+            <polygon points="568,47 580,47 580.7,56 567.3,56" fill="#c7262e" />
+            <polygon points="566.6,65 581.4,65 582,74 566,74" fill="#c7262e" />
+            <!-- Right Chimney -->
+            <polygon points="612,74 616,18 624,18 628,74" fill="#f2ead3" stroke="#1c0d07" stroke-width="0.9" />
+            <polygon points="615.3,28 624.7,28 625.4,37 614.6,37" fill="#c7262e" />
+            <polygon points="614,47 626,47 626.7,56 613.3,56" fill="#c7262e" />
+            <polygon points="612.6,65 627.4,65 628,74 612,74" fill="#c7262e" />
+            <!-- Red aviation warning lights -->
+            <circle cx="574" cy="16" r="2" fill="#ff4747" />
+            <circle cx="620" cy="16" r="2" fill="#ff4747" />
+          </g>
+
+          <!-- Right Docks / Warehouse -->
+          <path d="M664 94 V72 L688 64 L712 72 V66 H736 V94 Z" fill="#170a05" stroke="url(#goldSky)" stroke-width="1.2" />
+
+          <!-- Liffey Baseline -->
+          <line x1="16" y1="94" x2="744" y2="94" stroke="url(#goldSky)" stroke-width="1.6" opacity="0.85" />
+        </svg>
+
+        <div class="marquee-sign" id="marqueeSign">
+          <div class="bulb-row top" id="bulbsTop"></div>
+          <h1 class="marquee-title">DUBLIN NIGHTCLUB ROULETTE</h1>
+          <div class="marquee-sub">★ Spin The Wheel · Seal Your Fate · No Backing Out ★</div>
+          <div class="bulb-row bottom" id="bulbsBottom"></div>
+        </div>
+      </header>
+
+      <!-- Main Casino Table Area -->
+      <main class="casino-floor">
+        <!-- LEFT: Wheel & Arcade Controls -->
+        <section class="wheel-column" aria-label="Roulette Wheel">
+          <div class="wheel-stage">
+            <canvas id="wheelCanvas" width="900" height="900" title="Click to spin the Dublin Nightclub Roulette wheel"></canvas>
+            <canvas id="confettiCanvas"></canvas>
+          </div>
+
+          <div class="spin-console">
+            <button class="spin-btn" id="spinBtn" type="button">
+              🎰 SPIN THE WHEEL
+            </button>
+            <div class="spin-hint" id="spinHint">
+              Press SPACE or tap the wheel · House edge: Copper Face Jacks (0)
+            </div>
+          </div>
+
+          <div class="wheel-legend" id="wheelLegend">
+            <span class="legend-item"><span class="swatch green"></span>0: Coppers (Inevitable)</span>
+            <span class="legend-item"><span class="swatch red"></span><span class="swatch black" style="margin-left:-2px"></span>18 Dublin Venues · Past &amp; Present</span>
+          </div>
+
+          <!-- Casino Recent Numbers / Spins Board -->
+          <div class="history-board">
+            <div class="history-header">
+              <span>Tonight's Spin Board</span>
+              <span id="rerollCounter">Spins: 0</span>
+            </div>
+            <div class="history-pills" id="historyPills">
+              <span class="history-empty">No spins yet — take out €40 at the ATM and spin...</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT: Destination Flyer / Ticket Stub -->
+        <section class="result-column" aria-live="polite">
+          <!-- Attract State (Before First Spin) -->
+          <div class="attract-card" id="attractCard">
+            <div class="attract-badge">High Stakes · Zero Planning</div>
+            <h2>Where Are We Going Tonight?</h2>
+            <p>
+              Stop standing outside the pub on Baggot Street arguing for forty minutes while it drizzles.
+              Spin the wheel. Wherever the ivory ball lands, that's tonight's club — modern staples and glorious 2000s Dublin legends all on one wheel.
+            </p>
+            <div class="house-rules">
+              <h3>House Rules of the Table</h3>
+              <ul>
+                <li><strong>No Runners, Neat Dress Essential</strong> — especially if it lands on Green 0.</li>
+                <li><strong>18 Dublin Venues</strong> — current city institutions mixed right alongside legendary 2000s icons.</li>
+                <li>Every spin reveals <strong>tonight's event, drinks promos, door tax</strong>, and your guaranteed <strong>3am food stop</strong>.</li>
+                <li>One "Coward's Reroll" allowed if you land on Club M. Maximum one.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Mid-Spin Tension Banner -->
+          <div class="spinning-banner" id="spinningBanner">
+            <div class="attract-badge">Ball In Motion · No More Bets</div>
+            <div class="spinning-ticker" id="spinningTicker">HARCOURT STREET...</div>
+            <div class="spinning-sub" id="spinningSub">Checking the queue &amp; shining the dress shoes...</div>
+          </div>
+
+          <!-- Winning Club Flyer Card -->
+          <article class="club-card" id="clubCard">
+            <div class="club-masthead red" id="clubMasthead">
+              <div class="club-meta-row">
+                <span class="slot-badge" id="cardSlotBadge">POCKET #0 · HOUSE EDGE</span>
+                <span class="era-stamp" id="cardEraStamp">STILL OPEN</span>
+              </div>
+              <h2 class="club-name" id="cardClubName">Copper Face Jacks</h2>
+              <div class="club-address" id="cardAddress">29-30 Harcourt St, Dublin 2</div>
+            </div>
+
+            <div class="club-body">
+              <div class="ghost-notice" id="ghostNotice">
+                ⏳ <strong>GONE BUT NOT FORGOTTEN:</strong> This legendary Dublin venue has closed its doors. Pour out a WKD Blue and reminisce — or hit Coward's Reroll for somewhere still open.
+              </div>
+
+              <div class="tonight-box">
+                <div class="box-label">
+                  <span>★ TONIGHT'S LINEUP / WHAT'S ON</span>
+                  <span id="cardTag">THE FINAL BOSS</span>
+                </div>
+                <div class="tonight-title" id="cardEventTitle">GAA All-Ireland Afters &amp; Nurses' Night</div>
+                <div class="tonight-music" id="cardMusic">♫ Maniac 2000, Galway Girl, Cascada &amp; 2:30am Slow Set</div>
+              </div>
+
+              <div class="promo-strip">
+                <div class="promo-header">
+                  <span>🍺 TONIGHT'S DRINKS PROMOS</span>
+                  <span>T&amp;Cs APPLY (NOT REALLY)</span>
+                </div>
+                <div class="promo-grid" id="cardPromos"></div>
+              </div>
+
+              <div class="intel-list">
+                <div class="intel-row">
+                  <span class="intel-key">Door Tax</span>
+                  <span class="intel-val" id="cardDoor">€10 before 11pm · €15 after</span>
+                </div>
+                <div class="intel-row">
+                  <span class="intel-key">Bouncer Intel</span>
+                  <span class="intel-val" id="cardBouncer">"Not tonight lads."</span>
+                </div>
+                <div class="intel-row">
+                  <span class="intel-key">3am Feed</span>
+                  <span class="intel-val" id="cardFood">Abrakebabra on Harcourt St</span>
+                </div>
+                <div class="intel-row">
+                  <span class="intel-key">Getting Home</span>
+                  <span class="intel-val" id="cardHome">€6 Nitelink or €28 Hailo / FreeNow</span>
+                </div>
+              </div>
+
+              <div class="card-actions">
+                <button class="action-btn primary" id="shareBtn" type="button">📲 Copy Result For The Group Chat</button>
+                <button class="action-btn secondary" id="rerollBtn" type="button">🎲 Coward's Reroll</button>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+
+      <footer class="table-footer">
+        <span>DUBLIN NIGHTCLUB ROULETTE · HOUSE RULES APPLY · NO RUNNERS</span>
+        <span>DRINK RESPONSIBLY · MIND YOUR COAT TICKET</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- All Clubs Roster Modal -->
+  <div class="modal-backdrop" id="rosterModal" role="dialog" aria-modal="true" aria-labelledby="rosterTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="rosterTitle">Dublin Nightclub Roster (18 Venues)</h2>
+        <button class="modal-close" id="closeModalBtn" type="button">✕ CLOSE</button>
+      </div>
+      <div class="club-roster-grid" id="rosterGrid"></div>
+    </div>
+  </div>
+
+  <!-- Clipboard Toast -->
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // CLUB DATABASE — Authentic Dublin Nightlife (Current + Early 2000s Icons)
+      //   0 = Green (Copper Face Jacks — The House Edge)
+      //   1–17 = Alternating Red & Black around the wheel (zero adjacent matches)
+      // =========================================================================
+      const ALL_CLUBS = [
+        {
+          id: 'coppers',
+          number: 0,
+          name: 'Copper Face Jacks',
+          shortName: 'COPPERS',
+          color: 'green',
+          era: 'modern',
+          years: '1996 – PRESENT',
+          address: '29–30 Harcourt St, Dublin 2',
+          tag: 'THE FINAL BOSS',
+          event: "Nurses' Night & Unofficial All-Ireland Afters",
+          music: 'Maniac 2000, Galway Girl, Cascada & the sacred 2:30am slow set',
+          promos: ['€5.50 Vodka & Red Bull', '€6 Pint of Carlsberg', '3 Jägerbombs for €12'],
+          door: '€10 before 11pm · €15 after (Free with mythical Gold Card)',
+          bouncer: '"Not tonight lads, try Dicey\'s." Shoes mandatory; GAA jersey optional.',
+          food: 'Charlemont St Abrakebabra or Camden St chipper',
+          home: 'Stumble to the 46A Nitelink or split a €25 taxi to Rathmines'
+        },
+        {
+          id: 'diceys',
+          number: 1,
+          name: "Dicey's Garden",
+          shortName: "DICEY'S",
+          color: 'red',
+          era: 'modern',
+          years: '2000s – PRESENT',
+          address: '21–25 Harcourt St, Dublin 2',
+          tag: 'CHEAP PINT MECCA',
+          event: 'Heated Beer Garden Midweek Madness',
+          music: '2010s Chart Bangers, Reggaeton, Pitbull & Calvin Harris',
+          promos: ['€2.50 Pints (Before 10pm)', '€3.50 Tequila Shots', '€10 Sharing Pitchers'],
+          door: '€5 before 10pm · €10 after (Queue starts at 8:45pm sharp)',
+          bouncer: 'Move along quickly — 400 students are queuing behind you down Harcourt St.',
+          food: 'Zaytoon on Camden St — Doner Kebab, garlic & chilli sauce',
+          home: 'LUAS Green Line from Harcourt if you leave before 12:30 (you won\'t)'
+        },
+        {
+          id: 'tripod',
+          number: 2,
+          name: 'Tripod',
+          shortName: 'TRIPOD',
+          color: 'black',
+          era: 'retro',
+          years: '2006 – 2012 (R.I.P.)',
+          address: 'Old Harcourt Station, Dublin 2',
+          tag: '2000s SUPERCLUB',
+          event: '2manydjs & Erol Alkan (Main Room) + Crawdaddy Indie',
+          music: 'Justice, Daft Punk, Crystal Castles & Peak French Electro',
+          promos: ['€4 Bottles of Miller', '€5 Vodka & Club Orange', '2-for-1 Jäger before 11:30'],
+          door: '€12 Cheaplist (Texted "TRIPOD" to 51444) · €18 On The Door',
+          bouncer: 'Topman cardigan, skinny jeans, and a Sony Ericsson Cybershot required.',
+          food: 'Hotdog cart right outside the Old Harcourt Station arches',
+          home: 'Walk to Westmoreland St for the 2am Nitelink with ringing ears'
+        },
+        {
+          id: 'whelans',
+          number: 3,
+          name: "Whelan's",
+          shortName: "WHELAN'S",
+          color: 'red',
+          era: 'modern',
+          years: '1989 – PRESENT',
+          address: '25 Wexford St, Dublin 2',
+          tag: 'INDIE INSTITUTION',
+          event: 'The Midnight Hour & Upstairs Indie Disco',
+          music: 'The Strokes, Arctic Monkeys, Fontaines D.C. & Mr. Brightside',
+          promos: ['€6.50 Pint of Guinness', '€5.50 Jameson & Ginger', '€12 Two Pints & Tayto'],
+          door: 'Free before 10:30pm · €10 late entry',
+          bouncer: 'Sticky wooden floors guaranteed. Lose your mates near the Parlour Bar.',
+          food: 'Camden St Kebabish or late-night spice bag on Wexford St',
+          home: '15-minute walk to College Green or hail a taxi on Camden St'
+        },
+        {
+          id: 'thepod',
+          number: 4,
+          name: 'The Pod',
+          shortName: 'THE POD',
+          color: 'black',
+          era: 'retro',
+          years: '1993 – 2012 (R.I.P.)',
+          address: '35 Harcourt St, Dublin 2',
+          tag: 'HARCOURT LEGEND',
+          event: 'Chocolate Bar Warm-Up into Late-Night Deep House',
+          music: 'Laurent Garnier, Classic 90s/00s House & Underground Grooves',
+          promos: ['€5 Vodka & Splash', '€4.50 Pint of Heineken', '3-for-€10 Sambuca'],
+          door: '€10 before midnight · €15 after',
+          bouncer: 'Strictest velvet rope on Harcourt St. Act like you\'re on the guestlist.',
+          food: 'Abrakebabra Baggot St — Taco Fries, no regrets',
+          home: '€15 taxi (2008 prices!) or brave the walk down the canal'
+        },
+        {
+          id: 'workmans',
+          number: 5,
+          name: "The Workman's Club",
+          shortName: "WORKMAN'S",
+          color: 'red',
+          era: 'modern',
+          years: '2010 – PRESENT',
+          address: '10 Wellington Quay, Dublin 2',
+          tag: 'QUAYSIDE CHAOS',
+          event: 'Cellar Karaoke & Rooftop Smoking Area Sessions',
+          music: 'Indie Sleaze, 80s Synth Pop & Unhinged Fleetwood Mac Karaoke',
+          promos: ['€5.50 Cans of Craft IPA', '€10 Two Baby Guinness', '€6 Spiced Rum & Coke'],
+          door: 'Free before 11pm · €8 late entry',
+          bouncer: '90% of your night will be spent chatting to strangers on the roof terrace.',
+          food: 'Zaytoon on Parliament St (literally 90 seconds away)',
+          home: 'Cross Ha\'penny Bridge and hope a taxi stops on Bachelors Walk'
+        },
+        {
+          id: 'club21',
+          number: 6,
+          name: '21s (Club Twenty One)',
+          shortName: '21s',
+          color: 'black',
+          era: 'retro',
+          years: '2000s – 2010s (R.I.P.)',
+          address: '21 D\'Olier St, Dublin 2',
+          tag: 'STUDENT BASEMENT',
+          event: 'Messy Thursday: Traffic Light & Glowstick Night',
+          music: 'Basshunter, Flo Rida, Akon, Nelly & Sean Paul',
+          promos: ['€3 All Pints & Bottles', '€3 Jägerbombs', '€2.50 Mickey Finn Shots'],
+          door: '€5 with Student Card · €8 without',
+          bouncer: 'Your shoes will physically fuse to the carpet beside the DJ booth.',
+          food: 'Supermac\'s on O\'Connell St — Snack Box & Curry Chips',
+          home: 'Stroll 30 yards to the D\'Olier St Nitelink stop'
+        },
+        {
+          id: 'thegeorge',
+          number: 7,
+          name: 'The George',
+          shortName: 'THE GEORGE',
+          color: 'red',
+          era: 'modern',
+          years: '1985 – PRESENT',
+          address: '89 South Great George\'s St, Dublin 2',
+          tag: 'SHOWSTOPPER',
+          event: 'Drag Cabaret & Pure Unfiltered Pop Anthems',
+          music: 'Kylie, Lady Gaga, Cher, Robyn & Non-Stop Hands-In-The-Air Pop',
+          promos: ['€7 Vodka Cranberry', '€5 Tequila Rose Shots', '€12 Two Proseccos'],
+          door: 'Free early · €8 after 10pm',
+          bouncer: 'Guaranteed the best craic in Dublin 2. Zero notions tolerated.',
+          food: 'Zaytoon Parliament St or late chipper off Dame St',
+          home: 'Quick hop to Dame St taxi rank or 24-hour 15 / 39A bus'
+        },
+        {
+          id: 'kitchen',
+          number: 8,
+          name: 'The Kitchen',
+          shortName: 'THE KITCHEN',
+          color: 'black',
+          era: 'retro',
+          years: '1994 – 2002 (R.I.P.)',
+          address: 'East Essex St (Under The Clarence), Dublin 2',
+          tag: 'THE MOAT CLUB',
+          event: 'Basement Euphoria (Mind The Actual Water Moat)',
+          music: 'Underworld, Leftfield, Progressive House & Ibiza Classics',
+          promos: ['€4.50 Bottles of Sol', '€5 Vodka Red Bull', '€3 Tequila Slammers'],
+          door: '£10 / €12 (If you survive the door policy)',
+          bouncer: 'Owned by U2. Yes, there genuinely was a moat around the dancefloor.',
+          food: 'Beshoffs on Westmoreland St for battered cod & chips',
+          home: 'Wander across O\'Connell Bridge arguing about Bono'
+        },
+        {
+          id: 'index',
+          number: 9,
+          name: 'Index',
+          shortName: 'INDEX',
+          color: 'red',
+          era: 'modern',
+          years: '2017 – PRESENT',
+          address: '39–40 Arran Quay / Liberty Lane, Dublin 7',
+          tag: 'HEAVY TECHNO',
+          event: 'All Night Long: 145 BPM Dark Room Session',
+          music: 'Hard Techno, Acid, Electro & Strictly Zero Vocals',
+          promos: ['€6.50 Can of Heineken', '€3 Cold Water (Essential)', '€9 Double Vodka Soda'],
+          door: '€18 Resident Advisor · €22 On The Door',
+          bouncer: 'Sticker goes over your phone camera. Sunglasses indoors mandatory.',
+          food: 'Zero appetite until 6am — then a chicken fillet roll at Centra',
+          home: 'Wait for the first Red Line LUAS at Smithfield'
+        },
+        {
+          id: 'redbox',
+          number: 10,
+          name: 'Redbox',
+          shortName: 'REDBOX',
+          color: 'black',
+          era: 'retro',
+          years: '1996 – 2006 (R.I.P.)',
+          address: 'Old Harcourt Station, Dublin 2',
+          tag: 'TRANCE TEMPLE',
+          event: 'Hard House & Trance Anthems Till 3am',
+          music: 'Tiësto, Paul van Dyk, Faithless & Darude – Sandstorm',
+          promos: ['€4.50 Smirnoff Ice', '€4.50 WKD Blue', '€5 Vodka & Red Bull'],
+          door: '€12 before 11:30pm · €16 after',
+          bouncer: 'Condensation literally raining from the train station ceiling. Bring whistles.',
+          food: 'Baggot St chipper & a bottle of Lucozade Sport',
+          home: 'Queue for the Nitelink on Westmoreland St in a drenched t-shirt'
+        },
+        {
+          id: 'flannerys',
+          number: 11,
+          name: "Flannery's",
+          shortName: "FLANNERY'S",
+          color: 'red',
+          era: 'modern',
+          years: '1991 – PRESENT',
+          address: '6 Camden St Lower, Dublin 2',
+          tag: 'CAMDEN ST STAPLE',
+          event: 'Live 4-Piece Cover Band & 4-Deep Bar Scramble',
+          music: 'Thin Lizzy, The Killers, Fleetwood Mac & 90s Singalongs',
+          promos: ['€6.80 Pint of Guinness', '€11 Two Baby Guinness', '€7 Jameson & Ginger'],
+          door: 'Free In (Getting to the bar is the real cover charge)',
+          bouncer: 'Half of County Kerry and every 25-year-old accountant in Dublin is inside.',
+          food: 'Romayo\'s or Zaytoon right up Camden St',
+          home: 'Walk to Stephen\'s Green and battle 50 others for a FreeNow'
+        },
+        {
+          id: 'palace',
+          number: 12,
+          name: 'The Palace',
+          shortName: 'THE PALACE',
+          color: 'black',
+          era: 'retro',
+          years: '1999 – 2016 (R.I.P.)',
+          address: '85 Camden St Lower, Dublin 2',
+          tag: '3 FLOORS OF CHEESE',
+          event: '€2.50 Thursdays — Absolute Student Carnage',
+          music: 'Rihanna, Usher, Black Eyed Peas & S Club 7',
+          promos: ['€2.50 ALL DRINKS (Even Pints!)', '€2 Mystery Shots', '€5 Fishbowls'],
+          door: '€5 before 11pm · €10 after',
+          bouncer: 'Guaranteed to lose your jacket, your phone, and at least one friend.',
+          food: 'Abrakebabra Rathmines or Camden St Chipper',
+          home: 'Walk home to Portobello carrying a half-eaten kebab'
+        },
+        {
+          id: 'doyles',
+          number: 13,
+          name: 'Doyles',
+          shortName: 'DOYLES',
+          color: 'red',
+          era: 'modern',
+          years: '1870s – PRESENT',
+          address: '9 College St, Dublin 2',
+          tag: 'TRINITY CLASSIC',
+          event: 'Upstairs Sweatbox Indie, Funk & Soul Session',
+          music: 'Talking Heads, Bowie, Gorillaz & 2000s Indie Anthems',
+          promos: ['€6.20 Pint of Beamish', '€5.50 Vodka & MiWadi', '€10 Two Tequila Shots'],
+          door: 'Free downstairs · €5 upstairs late',
+          bouncer: 'You popped in for "just one quiet pint" at 6pm. It is now 2:15am.',
+          food: 'Supermac\'s O\'Connell St or Eddie Rocket\'s Westmoreland St',
+          home: 'Literally surrounded by every 24-hour bus route in Dublin'
+        },
+        {
+          id: 'clubm',
+          number: 14,
+          name: 'Club M',
+          shortName: 'CLUB M',
+          color: 'black',
+          era: 'retro',
+          years: '1990s – 2010s (R.I.P.)',
+          address: 'Anglesea St (Under Blooms Hotel), Temple Bar',
+          tag: 'FEVER DREAM',
+          event: 'Lasers, Dry Ice & Stag/Hen Collision Course',
+          music: 'Vengaboys, Cascada, Pitbull & Bon Jovi',
+          promos: ['€5 Double Vodka & Splash', '€4 Bottles of Corona', '€3 Blue Aftershock'],
+          door: '€10 (Or free pass from a lad in a hi-vis on Fleet St)',
+          bouncer: 'Subterranean labyrinth with 90s carpet and smoke machines cranked to 11.',
+          food: '€4 Temple Bar pizza slice eaten in the rain',
+          home: 'Wake up wondering how you acquired a glittery cowboy hat'
+        },
+        {
+          id: 'pygmalion',
+          number: 15,
+          name: 'Pygmalion',
+          shortName: 'PYGMALION',
+          color: 'red',
+          era: 'modern',
+          years: '2009 – PRESENT',
+          address: '59 South William St (Powerscourt), Dublin 2',
+          tag: 'SOUTH WILLIAM ST',
+          event: 'Vaults Disco & House — 2-for-1 Pygmails All Night',
+          music: 'Disco Edits, Bicep, Peggy Gou & Funky House',
+          promos: ['2-for-1 Pygmails (House Cocktails)', '€6.50 Draught Lager', '€12 Espresso Martini'],
+          door: 'Free before 10pm · €10 late vault entry',
+          bouncer: 'Look like you own a tote bag and have opinions about natural wine.',
+          food: 'Zaytoon or grab a slice on South William St before it shuts',
+          home: 'Short stroll to Grafton St taxi rank'
+        },
+        {
+          id: 'tamangos',
+          number: 16,
+          name: "Tamango's",
+          shortName: "TAMANGO'S",
+          color: 'black',
+          era: 'retro',
+          years: '1974 – 2016 (R.I.P.)',
+          address: 'The Sands Hotel, Portmarnock, Co. Dublin',
+          tag: 'NORTHSIDE LEGEND',
+          event: 'Coastal Saturday Night — "The Sands" Special',
+          music: '90s Dance Classics, Chart Hits & "Rock The Boat"',
+          promos: ['€4.50 Pint of Bulmers', '€4 Fat Frogs', '€5 Vodka & Red Bull'],
+          door: '€10 On The Door (Courtesy bus from Malahide)',
+          bouncer: 'If you\'re from the Northside, your parents probably shifted here in 1986.',
+          food: 'Malahide chipper on the way back',
+          home: '€35 taxi back to town — worth every cent for the lore'
+        },
+        {
+          id: 'howlatthemoon',
+          number: 17,
+          name: 'Howl at the Moon',
+          shortName: 'HOWL AT MOON',
+          color: 'red',
+          era: 'retro',
+          years: '2000s – 2018 (R.I.P.)',
+          address: '7–8 Lower Mount St, Dublin 2',
+          tag: '4 FLOORS OF CHAOS',
+          event: 'Four-Storey Georgian Townhouse Late-Night Session',
+          music: '2000s RnB, Beyoncé, Ne-Yo, Pitbull & Full-Volume Chart Anthems',
+          promos: ['€5 Vodka & Red Bull', '€4.50 Bottles of Sol', '3 Jägerbombs for €10'],
+          door: 'Free before 10:30pm · €10 after',
+          bouncer: 'Four floors, red velvet booths, and the steepest Georgian stairs in Dublin at 2:30am.',
+          food: 'Abrakebabra Baggot St or late-night chipper on Pearse St',
+          home: 'Flag a taxi on Merrion Square or march down to Westmoreland St'
+        }
+      ];
+
+      // =========================================================================
+      // STATE
+      // =========================================================================
+      const activeClubs = ALL_CLUBS;
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      let wheelAngle = -Math.PI / 2; // Start with Pocket 0 at 12 o'clock
+      let ballAngle = -Math.PI / 2;
+      let ballRadiusRatio = 0.87;    // Outer track ratio
+      let isSpinning = false;
+      let highlightedIndex = null;
+      let spinCount = 0;
+      let historyLog = [];
+      let currentClub = null;
+      let bulbPhase = 0;
+
+      // DOM Elements
+      const wheelCanvas = document.getElementById('wheelCanvas');
+      const ctx = wheelCanvas.getContext('2d');
+      const confettiCanvas = document.getElementById('confettiCanvas');
+      const cCtx = confettiCanvas.getContext('2d');
+
+      const spinBtn = document.getElementById('spinBtn');
+      const rerollBtn = document.getElementById('rerollBtn');
+      const shareBtn = document.getElementById('shareBtn');
+      const soundBtn = document.getElementById('soundBtn');
+      const rosterBtn = document.getElementById('rosterBtn');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const rosterModal = document.getElementById('rosterModal');
+      const rosterGrid = document.getElementById('rosterGrid');
+
+      const attractCard = document.getElementById('attractCard');
+      const spinningBanner = document.getElementById('spinningBanner');
+      const spinningTicker = document.getElementById('spinningTicker');
+      const spinningSub = document.getElementById('spinningSub');
+      const clubCard = document.getElementById('clubCard');
+      const marqueeSign = document.getElementById('marqueeSign');
+      const historyPills = document.getElementById('historyPills');
+      const rerollCounter = document.getElementById('rerollCounter');
+      const toast = document.getElementById('toast');
+
+      function getSliceColor(club) {
+        return club.color;
+      }
+
+      // =========================================================================
+      // MARQUEE CHASING BULBS
+      // =========================================================================
+      const bulbsTop = document.getElementById('bulbsTop');
+      const bulbsBottom = document.getElementById('bulbsBottom');
+      const BULB_COUNT = 24;
+
+      function initBulbs() {
+        bulbsTop.innerHTML = '';
+        bulbsBottom.innerHTML = '';
+        for (let i = 0; i < BULB_COUNT; i++) {
+          const b1 = document.createElement('span');
+          b1.className = 'bulb';
+          bulbsTop.appendChild(b1);
+
+          const b2 = document.createElement('span');
+          b2.className = 'bulb';
+          bulbsBottom.appendChild(b2);
+        }
+      }
+
+      function tickBulbs() {
+        bulbPhase = (bulbPhase + 1) % 3;
+        const topNodes = bulbsTop.children;
+        const botNodes = bulbsBottom.children;
+        for (let i = 0; i < BULB_COUNT; i++) {
+          const litTop = (i + bulbPhase) % 3 === 0;
+          const litBot = (BULB_COUNT - i + bulbPhase) % 3 === 0;
+          topNodes[i].classList.toggle('lit', litTop);
+          botNodes[i].classList.toggle('lit', litBot);
+        }
+      }
+
+      initBulbs();
+      setInterval(tickBulbs, 260);
+
+      // =========================================================================
+      // WEB AUDIO API — Synthesized Casino Roulette & Arcade Fanfare SFX
+      // =========================================================================
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTick(isPocketBounce = false, intensity = 0.7) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = isPocketBounce ? 'triangle' : 'sine';
+        const baseFreq = isPocketBounce ? 680 + Math.random() * 140 : 1250 + Math.random() * 220;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(isPocketBounce ? 180 : 320, now + 0.032);
+
+        gain.gain.setValueAtTime(0.085 * intensity, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      }
+
+      function playLeverPull() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.11);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      }
+
+      function playWinFanfare(isCoppers) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        // Classic casino chime arpeggio (extra dramatic chord if Coppers Green 0!)
+        const notes = isCoppers
+          ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98]
+          : [523.25, 659.25, 783.99, 1046.5];
+
+        notes.forEach((freq, i) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = i === notes.length - 1 ? 'triangle' : 'sine';
+          const start = now + i * 0.075;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.11, start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(start);
+          osc.stop(start + 0.48);
+        });
+      }
+
+      // =========================================================================
+      // CANVAS ROULETTE WHEEL RENDERER (HiDPI Crisp Mahogany, Brass & Baize)
+      // =========================================================================
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const rect = wheelCanvas.getBoundingClientRect();
+        const size = Math.max(260, Math.round(rect.width));
+        wheelCanvas.width = Math.round(size * dpr);
+        wheelCanvas.height = Math.round(size * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const cRect = confettiCanvas.getBoundingClientRect();
+        confettiCanvas.width = Math.round(cRect.width * dpr);
+        confettiCanvas.height = Math.round(cRect.height * dpr);
+        cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        drawWheel();
+      }
+
+      function drawWheel() {
+        const rect = wheelCanvas.getBoundingClientRect();
+        const size = rect.width;
+        if (!size) return;
+
+        const cx = size / 2;
+        const cy = size / 2;
+        const R = size * 0.485;
+        const n = activeClubs.length;
+        const sliceAngle = (Math.PI * 2) / n;
+
+        ctx.clearRect(0, 0, size, size);
+
+        // 1. Outer Polished Mahogany Bowl
+        const woodGrad = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, R * 0.5, cx, cy, R);
+        woodGrad.addColorStop(0, '#78321b');
+        woodGrad.addColorStop(0.76, '#4d1c0e');
+        woodGrad.addColorStop(0.92, '#2d0e06');
+        woodGrad.addColorStop(1, '#190603');
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.fillStyle = woodGrad;
+        ctx.fill();
+
+        // Outer Brass Rim Trim
+        ctx.beginPath();
+        ctx.arc(cx, cy, R - 2, 0, Math.PI * 2);
+        ctx.strokeStyle = '#d4a644';
+        ctx.lineWidth = Math.max(2.5, R * 0.015);
+        ctx.stroke();
+
+        // 2. Ball Track Groove (Recessed Mahogany Track)
+        const trackOuter = R * 0.91;
+        const trackInner = R * 0.805;
+        const trackGrad = ctx.createRadialGradient(cx, cy, trackInner, cx, cy, trackOuter);
+        trackGrad.addColorStop(0, '#200904');
+        trackGrad.addColorStop(0.5, '#3b150b');
+        trackGrad.addColorStop(1, '#1c0804');
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, trackOuter, 0, Math.PI * 2);
+        ctx.fillStyle = trackGrad;
+        ctx.fill();
+
+        // Subtle Track Highlight Line
+        ctx.beginPath();
+        ctx.arc(cx, cy, (trackOuter + trackInner) * 0.5, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(247, 220, 132, 0.14)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // 3. Static Brass Diamond Canoe Deflectors on Track (8 authentic deflectors)
+        const deflectors = 8;
+        for (let i = 0; i < deflectors; i++) {
+          const a = (i / deflectors) * Math.PI * 2 + Math.PI / 8;
+          const dr = (trackOuter + trackInner) * 0.505;
+          const dx = cx + Math.cos(a) * dr;
+          const dy = cy + Math.sin(a) * dr;
+
+          ctx.save();
+          ctx.translate(dx, dy);
+          ctx.rotate(a + Math.PI / 2);
+          ctx.beginPath();
+          const dw = R * 0.044;
+          const dh = R * 0.017;
+          ctx.moveTo(-dw, 0);
+          ctx.lineTo(0, -dh);
+          ctx.lineTo(dw, 0);
+          ctx.lineTo(0, dh);
+          ctx.closePath();
+          const defGrad = ctx.createLinearGradient(0, -dh, 0, dh);
+          defGrad.addColorStop(0, '#fff2bc');
+          defGrad.addColorStop(0.5, '#d4a644');
+          defGrad.addColorStop(1, '#785415');
+          ctx.fillStyle = defGrad;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(20, 8, 3, 0.7)';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 4. ROTATING WHEEL ROTOR (Numbers, Club Slices, Pockets)
+        const rotorOuter = R * 0.805;
+        const numberRingInner = R * 0.715;
+        const pocketOuter = R * 0.35;
+        const pocketInner = R * 0.24;
+
+        // Brass separation ring around rotor
+        ctx.beginPath();
+        ctx.arc(cx, cy, rotorOuter + 2, 0, Math.PI * 2);
+        ctx.fillStyle = '#c89736';
+        ctx.fill();
+
+        for (let i = 0; i < n; i++) {
+          const club = activeClubs[i];
+          const col = getSliceColor(club);
+          const startA = wheelAngle + i * sliceAngle - sliceAngle / 2;
+          const endA = wheelAngle + i * sliceAngle + sliceAngle / 2;
+          const midA = wheelAngle + i * sliceAngle;
+
+          // Base Wedge Fill
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, rotorOuter, startA, endA);
+          ctx.closePath();
+
+          if (col === 'green') {
+            ctx.fillStyle = highlightedIndex === i ? '#169650' : '#0d6b38';
+          } else if (col === 'red') {
+            ctx.fillStyle = highlightedIndex === i ? '#d12630' : '#9c1820';
+          } else {
+            ctx.fillStyle = highlightedIndex === i ? '#2f2f38' : '#16161a';
+          }
+          ctx.fill();
+
+          // Winning Slice Gold Glow Highlight
+          if (highlightedIndex === i && !isSpinning) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, rotorOuter, startA, endA);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(247, 220, 132, 0.24)';
+            ctx.fill();
+            ctx.strokeStyle = '#fff0a8';
+            ctx.lineWidth = Math.max(2, R * 0.011);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Slightly darker outer number band
+          ctx.beginPath();
+          ctx.arc(cx, cy, rotorOuter, startA, endA);
+          ctx.arc(cx, cy, numberRingInner, endA, startA, true);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+          ctx.fill();
+
+          // Recessed Inner Pocket Band (where the ball lands)
+          ctx.beginPath();
+          ctx.arc(cx, cy, pocketOuter, startA, endA);
+          ctx.arc(cx, cy, pocketInner, endA, startA, true);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+          ctx.fill();
+
+          // Metallic Gold Fret Divider Lines
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(startA) * pocketInner, cy + Math.sin(startA) * pocketInner);
+          ctx.lineTo(cx + Math.cos(startA) * rotorOuter, cy + Math.sin(startA) * rotorOuter);
+          ctx.strokeStyle = '#d8ae52';
+          ctx.lineWidth = Math.max(1.1, R * 0.0055);
+          ctx.stroke();
+
+          // Pocket Number (outer band, oriented tangentially like a real roulette wheel)
+          ctx.save();
+          const numR = (rotorOuter + numberRingInner) * 0.5;
+          ctx.translate(cx + Math.cos(midA) * numR, cy + Math.sin(midA) * numR);
+          ctx.rotate(midA + Math.PI / 2);
+          ctx.fillStyle = col === 'green' ? '#fff4b8' : '#f7e9c4';
+          ctx.font = `700 ${Math.max(10, Math.round(R * 0.056))}px Oswald, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(club.number), 0, 0.5);
+          ctx.restore();
+
+          // Club Name (radial, crisp, guaranteed within wedge lane)
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(midA);
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          const fontSize = Math.max(9.5, Math.min(14, R * (n > 12 ? 0.053 : 0.064)));
+          const maxLabelWidth = (numberRingInner - pocketOuter) - R * 0.048;
+          ctx.font = `700 ${fontSize}px Oswald, Arial Narrow, sans-serif`;
+          ctx.fillStyle = highlightedIndex === i && !isSpinning ? '#ffffff' : '#f7ecd0';
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+          ctx.shadowBlur = 3;
+          ctx.fillText(club.shortName, numberRingInner - R * 0.024, 0.5, maxLabelWidth);
+          ctx.restore();
+        }
+
+        // Gold Concentric Accent Rings on Rotor
+        [numberRingInner, pocketOuter, pocketInner].forEach((rad, idx) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.strokeStyle = idx === 1 ? '#f0c762' : '#b8892d';
+          ctx.lineWidth = idx === 1 ? Math.max(1.8, R * 0.009) : Math.max(1.2, R * 0.006);
+          ctx.stroke();
+        });
+
+        // 5. Inner Polished Brass Cone & Rotating 4-Handle Turret
+        const coneGrad = ctx.createRadialGradient(cx - R * 0.06, cy - R * 0.06, R * 0.02, cx, cy, pocketInner);
+        coneGrad.addColorStop(0, '#fff2bd');
+        coneGrad.addColorStop(0.45, '#d4a23d');
+        coneGrad.addColorStop(0.82, '#875c16');
+        coneGrad.addColorStop(1, '#4a2e08');
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, pocketInner, 0, Math.PI * 2);
+        ctx.fillStyle = coneGrad;
+        ctx.fill();
+
+        // Rotating Turret Spokes (4 casino handles)
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(wheelAngle);
+        for (let k = 0; k < 4; k++) {
+          const sa = (k * Math.PI) / 2;
+          ctx.save();
+          ctx.rotate(sa);
+          // Brass arm
+          ctx.beginPath();
+          ctx.moveTo(0, -R * 0.014);
+          ctx.lineTo(R * 0.175, -R * 0.008);
+          ctx.lineTo(R * 0.175, R * 0.008);
+          ctx.lineTo(0, R * 0.014);
+          ctx.closePath();
+          ctx.fillStyle = '#f5d47a';
+          ctx.fill();
+          ctx.strokeStyle = '#6b4710';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+          // Knob at tip
+          ctx.beginPath();
+          ctx.arc(R * 0.18, 0, R * 0.022, 0, Math.PI * 2);
+          const knobGrad = ctx.createRadialGradient(R * 0.174, -R * 0.006, 1, R * 0.18, 0, R * 0.022);
+          knobGrad.addColorStop(0, '#fff9db');
+          knobGrad.addColorStop(0.6, '#d4a23d');
+          knobGrad.addColorStop(1, '#6e470e');
+          ctx.fillStyle = knobGrad;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Center Hub Medallion (Emerald + Gold Harp/Shamrock Crest)
+        const hubR = R * 0.105;
+        ctx.beginPath();
+        ctx.arc(0, 0, hubR, 0, Math.PI * 2);
+        const hubGrad = ctx.createRadialGradient(-hubR * 0.25, -hubR * 0.25, 2, 0, 0, hubR);
+        hubGrad.addColorStop(0, '#19874c');
+        hubGrad.addColorStop(1, '#08361c');
+        ctx.fillStyle = hubGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#f7dc84';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Stylized Gold Shamrock / Dublin Crest in center
+        ctx.fillStyle = '#f7dc84';
+        ctx.font = `700 ${Math.round(hubR * 1.05)}px Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('☘', 0, 1.5);
+        ctx.restore();
+
+        // 6. THE IVORY ROULETTE BALL
+        const bR = R * ballRadiusRatio;
+        const bx = cx + Math.cos(ballAngle) * bR;
+        const by = cy + Math.sin(ballAngle) * bR;
+        const ballSize = Math.max(5.5, R * 0.033);
+
+        // Soft cast shadow beneath ball
+        ctx.beginPath();
+        ctx.arc(bx + 2, by + 2.5, ballSize * 1.06, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+        ctx.fill();
+
+        // Glossy Ivory Sphere
+        const ballGrad = ctx.createRadialGradient(
+          bx - ballSize * 0.35,
+          by - ballSize * 0.35,
+          ballSize * 0.1,
+          bx,
+          by,
+          ballSize
+        );
+        ballGrad.addColorStop(0, '#ffffff');
+        ballGrad.addColorStop(0.55, '#f5eedc');
+        ballGrad.addColorStop(1, '#a89f8c');
+
+        ctx.beginPath();
+        ctx.arc(bx, by, ballSize, 0, Math.PI * 2);
+        ctx.fillStyle = ballGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(40, 30, 15, 0.35)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+
+      // =========================================================================
+      // CONFETTI / CASINO SPARKLES BURST
+      // =========================================================================
+      let particles = [];
+      let confettiAnimId = null;
+
+      function launchCelebration(colorTheme) {
+        const rect = confettiCanvas.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const palette =
+          colorTheme === 'green'
+            ? ['#f7dc84', '#1fc268', '#ffffff', '#ffd13b', '#0d8a45']
+            : ['#f7dc84', '#e0313b', '#ffffff', '#d4a644', '#1fc268'];
+
+        particles = [];
+        for (let i = 0; i < 65; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.4 + Math.random() * 6.2;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.5,
+            size: 4 + Math.random() * 5,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            life: 1
+          });
+        }
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        function step() {
+          cCtx.clearRect(0, 0, rect.width, rect.height);
+          let alive = 0;
+          for (const p of particles) {
+            if (p.life <= 0) continue;
+            alive++;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.12;
+            p.vx *= 0.985;
+            p.rot += p.vrot;
+            p.life -= 0.017;
+
+            cCtx.save();
+            cCtx.globalAlpha = Math.max(0, p.life);
+            cCtx.translate(p.x, p.y);
+            cCtx.rotate(p.rot);
+            cCtx.fillStyle = p.color;
+            cCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+            cCtx.restore();
+          }
+          if (alive > 0) {
+            confettiAnimId = requestAnimationFrame(step);
+          } else {
+            cCtx.clearRect(0, 0, rect.width, rect.height);
+          }
+        }
+        step();
+      }
+
+      // =========================================================================
+      // SPIN PHYSICS (Guaranteed Pocket Match via Relative Angle Formulation)
+      // =========================================================================
+      const SUSPENSE_LINES = [
+        'Checking the queue down Harcourt Street...',
+        'Polishing the brown shoes for the bouncers...',
+        'Texting the group chat "where are yis?"...',
+        'Grabbing €40 from the Bank of Ireland ATM...',
+        'Calculating Nitelink departure times...',
+        'Debating Zaytoon vs Abrakebabra at 3am...'
+      ];
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
+      }
+
+      function spinWheel() {
+        if (isSpinning) return;
+        isSpinning = true;
+        highlightedIndex = null;
+        playLeverPull();
+
+        // Lock controls
+        spinBtn.disabled = true;
+        spinBtn.textContent = '🎲 BALL IN MOTION...';
+        marqueeSign.classList.remove('celebrating');
+
+        // Show suspense card
+        attractCard.style.display = 'none';
+        clubCard.classList.remove('visible');
+        spinningBanner.classList.add('visible');
+        spinningSub.textContent = SUSPENSE_LINES[Math.floor(Math.random() * SUSPENSE_LINES.length)];
+
+        const n = activeClubs.length;
+        const sliceAngle = (Math.PI * 2) / n;
+        const targetIndex = Math.floor(Math.random() * n);
+
+        // Normalize current angles
+        const wheelStart = wheelAngle;
+        const wheelDelta = (2.1 + Math.random() * 1.1) * Math.PI * 2;
+        const wheelEnd = wheelStart + wheelDelta;
+
+        // Relative angle from wheel to ball: rel = ballAngle - wheelAngle
+        // We want ball to spin briskly counter-clockwise relative to the wheel,
+        // then drop into exact center of targetIndex: relEnd ≡ targetIndex * sliceAngle (mod 2π)
+        const relStart = ballAngle - wheelStart;
+        const targetRelMod = targetIndex * sliceAngle;
+        const twoPi = Math.PI * 2;
+        const k = Math.floor((relStart - targetRelMod) / twoPi) - (5 + Math.floor(Math.random() * 2));
+        const relEnd = targetRelMod + k * twoPi;
+
+        const DURATION = 5000;
+        const T_DROP_START = 0.62;
+        const T_DROP_END = 0.84;
+        const TRACK_R = 0.86;
+        const POCKET_R = 0.295;
+
+        const startTime = performance.now();
+        let lastSliceBucket = Math.floor(relStart / sliceAngle);
+
+        function animate(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / DURATION);
+
+          // 1. Wheel clockwise rotation
+          wheelAngle = wheelStart + wheelDelta * easeOutCubic(t);
+
+          // 2. Ball relative counter-clockwise motion + pocket settle
+          let rel;
+          if (t < T_DROP_END) {
+            const u = t / T_DROP_END;
+            rel = relStart + (relEnd - relStart) * easeOutQuart(u);
+          } else {
+            // Subtle damped rattle inside the winning pocket
+            const settleT = (t - T_DROP_END) / (1 - T_DROP_END);
+            const rattle = Math.sin(settleT * Math.PI * 3.5) * Math.exp(-settleT * 5.2) * (sliceAngle * 0.22);
+            rel = relEnd + rattle;
+          }
+
+          ballAngle = wheelAngle + rel;
+
+          // 3. Ball radial drop from mahogany outer track -> brass deflectors -> inner pocket
+          if (t < T_DROP_START) {
+            ballRadiusRatio = TRACK_R;
+          } else if (t < T_DROP_END) {
+            const d = (t - T_DROP_START) / (T_DROP_END - T_DROP_START);
+            // Smooth drop + playful bounce off the fret ring
+            const smoothDrop = TRACK_R - (TRACK_R - POCKET_R) * easeOutCubic(d);
+            const bounce = Math.abs(Math.sin(d * Math.PI * 3)) * (1 - d) * 0.085;
+            ballRadiusRatio = smoothDrop + bounce;
+          } else {
+            ballRadiusRatio = POCKET_R;
+          }
+
+          // 4. Audio fret ticks & live ticker text
+          const currentBucket = Math.floor(rel / sliceAngle);
+          if (currentBucket !== lastSliceBucket && t < 0.87) {
+            lastSliceBucket = currentBucket;
+            const passingIdx = ((currentBucket % n) + n) % n;
+            spinningTicker.textContent = activeClubs[passingIdx].name;
+            const inDrop = t >= T_DROP_START;
+            playTick(inDrop, inDrop ? 1.0 : 0.6);
+          }
+
+          drawWheel();
+
+          if (t < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            finishSpin(targetIndex);
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      function finishSpin(targetIndex) {
+        isSpinning = false;
+        highlightedIndex = targetIndex;
+        spinCount++;
+
+        const club = activeClubs[targetIndex];
+        currentClub = club;
+        const col = getSliceColor(club);
+
+        drawWheel();
+        launchCelebration(col);
+        playWinFanfare(club.id === 'coppers');
+
+        marqueeSign.classList.add('celebrating');
+        setTimeout(() => marqueeSign.classList.remove('celebrating'), 2600);
+
+        // Update History
+        historyLog.unshift({ club, color: col });
+        if (historyLog.length > 10) historyLog.pop();
+        renderHistory();
+
+        // Populate & reveal Club Flyer
+        renderClubCard(club, col);
+
+        // Re-enable controls
+        spinBtn.disabled = false;
+        spinBtn.textContent = spinCount === 1 ? '🎰 SPIN AGAIN' : '🎰 SPIN AGAIN (CHANCE IT)';
+        rerollCounter.textContent =
+          spinCount > 1 ? `Spins: ${spinCount} (${spinCount - 1} reroll${spinCount > 2 ? 's' : ''})` : 'Spins: 1';
+      }
+
+      // =========================================================================
+      // RENDER RESULT CARD & HISTORY
+      // =========================================================================
+      function renderClubCard(club, colorClass) {
+        spinningBanner.classList.remove('visible');
+        attractCard.style.display = 'none';
+
+        const masthead = document.getElementById('clubMasthead');
+        masthead.className = `club-masthead ${colorClass}`;
+
+        const badgeText =
+          club.id === 'coppers'
+            ? `POCKET #0 · GREEN HOUSE EDGE`
+            : `POCKET #${club.number} · ${colorClass.toUpperCase()}`;
+        document.getElementById('cardSlotBadge').textContent = badgeText;
+
+        const eraStamp = document.getElementById('cardEraStamp');
+        if (club.era === 'retro') {
+          eraStamp.textContent = club.years;
+          eraStamp.className = 'era-stamp ghost';
+        } else {
+          eraStamp.textContent = `OPEN · ${club.years}`;
+          eraStamp.className = 'era-stamp';
+        }
+
+        document.getElementById('cardClubName').textContent = club.name;
+        document.getElementById('cardAddress').textContent = `📍 ${club.address}`;
+        document.getElementById('cardTag').textContent = club.tag;
+        document.getElementById('cardEventTitle').textContent = club.event;
+        document.getElementById('cardMusic').textContent = `♫ ${club.music}`;
+        document.getElementById('cardDoor').textContent = club.door;
+        document.getElementById('cardBouncer').textContent = club.bouncer;
+        document.getElementById('cardFood').textContent = club.food;
+        document.getElementById('cardHome').textContent = club.home;
+
+        const ghostNotice = document.getElementById('ghostNotice');
+        ghostNotice.classList.toggle('visible', club.era === 'retro');
+
+        const promosEl = document.getElementById('cardPromos');
+        promosEl.innerHTML = '';
+        club.promos.forEach((p) => {
+          const span = document.createElement('span');
+          span.className = 'promo-tag';
+          span.textContent = p;
+          promosEl.appendChild(span);
+        });
+
+        // Trigger pop animation freshly
+        clubCard.classList.remove('visible');
+        void clubCard.offsetWidth;
+        clubCard.classList.add('visible');
+
+        // On small mobile screens, gently scroll card into view
+        if (window.innerWidth <= 900) {
+          setTimeout(() => {
+            clubCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 120);
+        }
+      }
+
+      function renderHistory() {
+        historyPills.innerHTML = '';
+        if (historyLog.length === 0) {
+          historyPills.innerHTML = '<span class="history-empty">No spins yet — take out €40 at the ATM and spin...</span>';
+          return;
+        }
+        historyLog.forEach((entry) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `hist-pill ${entry.color}`;
+          btn.textContent = `${entry.club.number} · ${entry.club.shortName}`;
+          btn.title = `Inspect ${entry.club.name}`;
+          btn.addEventListener('click', () => {
+            if (isSpinning) return;
+            currentClub = entry.club;
+            renderClubCard(entry.club, entry.color);
+          });
+          historyPills.appendChild(btn);
+        });
+      }
+
+      // =========================================================================
+      // ROSTER MODAL
+      // =========================================================================
+      function buildRosterModal() {
+        rosterGrid.innerHTML = '';
+        ALL_CLUBS.forEach((club) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'roster-item';
+          item.innerHTML = `
+            <div class="roster-top">
+              <span class="roster-num ${club.color}">#${club.number}</span>
+              <span>${club.era === 'retro' ? '2000s R.I.P.' : 'STILL OPEN'}</span>
+            </div>
+            <div class="roster-name">${club.name}</div>
+            <div class="roster-sub">${club.address.split(',')[0]} · ${club.promos[0]}</div>
+          `;
+          item.addEventListener('click', () => {
+            closeModal();
+            currentClub = club;
+            const matchIdx = activeClubs.findIndex((c) => c.id === club.id);
+            highlightedIndex = matchIdx >= 0 ? matchIdx : null;
+            drawWheel();
+            renderClubCard(club, matchIdx >= 0 ? getSliceColor(activeClubs[matchIdx]) : club.color);
+          });
+          rosterGrid.appendChild(item);
+        });
+      }
+
+      function openModal() {
+        rosterModal.classList.add('open');
+      }
+      function closeModal() {
+        rosterModal.classList.remove('open');
+      }
+
+      // =========================================================================
+      // SHARE TO GROUP CHAT & TOAST
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+      }
+
+      function copyShareText() {
+        if (!currentClub) return;
+        const eraNote = currentClub.era === 'retro' ? ' (2000s Time Machine Edition ⏳)' : '';
+        const text =
+          `🎰 DUBLIN NIGHTCLUB ROULETTE HAS SPOKEN!\n` +
+          `Tonight's destination: ${currentClub.name}${eraNote}\n` +
+          `📍 ${currentClub.address}\n` +
+          `🎵 What's on: ${currentClub.event}\n` +
+          `🍺 Promo: ${currentClub.promos[0]}\n` +
+          `🥙 3am Feed: ${currentClub.food}\n` +
+          `No backing out. Shoes on.`;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast('Copied for the group chat!'))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Copied for the group chat!');
+      }
+
+      // =========================================================================
+      // EVENT LISTENERS
+      // =========================================================================
+      spinBtn.addEventListener('click', spinWheel);
+      rerollBtn.addEventListener('click', () => {
+        if (window.innerWidth <= 900) {
+          wheelCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        spinWheel();
+      });
+      wheelCanvas.addEventListener('click', spinWheel);
+      shareBtn.addEventListener('click', copyShareText);
+
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+        soundBtn.setAttribute('aria-pressed', String(soundEnabled));
+        if (soundEnabled) playTick(false, 0.8);
+      });
+
+      rosterBtn.addEventListener('click', openModal);
+      closeModalBtn.addEventListener('click', closeModal);
+      rosterModal.addEventListener('click', (e) => {
+        if (e.target === rosterModal) closeModal();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Escape' && rosterModal.classList.contains('open')) {
+          closeModal();
+          return;
+        }
+        if (
+          (e.code === 'Space' || e.code === 'Enter') &&
+          !rosterModal.classList.contains('open') &&
+          document.activeElement.tagName !== 'BUTTON'
+        ) {
+          e.preventDefault();
+          spinWheel();
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvases);
+
+      // Boot
+      buildRosterModal();
+      resizeCanvases();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(drawWheel);
+      }
+    })();
+  </script>
+</body>
+</html>
